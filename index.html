@@ -715,9 +715,9 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:20px 0 22px;colo
 .ana-strip-fig.tap{cursor:pointer}
 .ana-strip-fig.tap:active{transform:scale(.985);opacity:.9}
 @media(max-width:560px){.ana-strip-fig strong{font-size:19px}}
-.ana-act-row{display:flex;align-items:center;gap:11px;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer;min-height:44px;border-radius:8px}
-.ana-act-row:first-child{border-top:0}
+.ana-act-row{display:flex;align-items:center;gap:11px;padding:10px 11px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
 .ana-act-row:active{transform:scale(.985);opacity:.9}
+#anaActBody{display:flex;flex-direction:column;gap:8px;max-height:329px}
 .ana-badge{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:4px 8px;border-radius:999px;text-align:center}
 .ana-badge.buy{background:color-mix(in srgb,var(--green) 16%, transparent);color:var(--green)}
 .ana-badge.sell{background:color-mix(in srgb,var(--red) 14%, transparent);color:var(--red)}
@@ -2367,7 +2367,7 @@ body.in-promote{padding-bottom:96px}
       <div class="tc-head">
         <h3>Live Activity<span class="ana-live" id="anaActLive"><span class="livedot" aria-hidden="true"></span><span id="anaActLiveText">Live on Loop</span></span></h3>
       </div>
-      <div id="anaActBody"></div>
+      <div id="anaActBody" class="panel-scroll"></div>
       <p class="ana-fee-updated" id="anaActUpdated"></p>
     </div>
 
