@@ -3887,20 +3887,40 @@ function pairIcon(p,sz){
    unverified — still loading, read failed, not whitelisted —
    is NOT selectable; an unverified asset is never presented as
    available. */
+/* The verified whitelist record for one pair option, or null when
+   the asset has not been verified (yet). Verification is per asset
+   and progressive — see refreshPairWhitelist. */
+function pairWlRecord(p){
+  if(!p||!p.address)return null;
+  if(typeof PAIR_WL==='undefined'||!PAIR_WL||!PAIR_WL.map)return null;
+  return PAIR_WL.map[String(p.address).toLowerCase()]||null;
+}
+function pairWlVerifiedCount(){
+  if(typeof PAIR_WL==='undefined'||!PAIR_WL||!PAIR_WL.map)return 0;
+  var n=0;
+  PAIRS.forEach(function(g){g.items.forEach(function(p){
+    if(p.address&&PAIR_WL.map[String(p.address).toLowerCase()])n++;
+  })});
+  return n;
+}
 function pairSelectable(p){
   if(!p||!p.address)return true;
-  if(typeof PAIR_WL==='undefined'||!PAIR_WL||!PAIR_WL.ok)return false;
-  var rec=PAIR_WL.map[String(p.address).toLowerCase()];
+  var rec=pairWlRecord(p);
   return !!(rec&&rec.wl&&rec.th>0n);
 }
+/* The panel warning is the total-failure case ONLY: a verification
+   pass has completed and not one pair could be verified. A pass
+   that verified some pairs — or one still in flight — never shows
+   it; unverified rows speak for themselves. */
 function pairVerifyFailed(){
-  return typeof PAIR_WL!=='undefined'&&!!PAIR_WL&&!!PAIR_WL.failed;
+  if(typeof PAIR_WL==='undefined'||!PAIR_WL||!PAIR_WL.done)return false;
+  return pairWlVerifiedCount()===0;
 }
 function renderPairPanel(){
   var panel=document.getElementById('pairPanel'); if(!panel)return;
   var html='';
-  /* If the live whitelist read failed, every ERC20 option renders
-     disabled and the panel says so plainly — LOOP stays available
+  /* Total verification failure (a completed pass, zero pairs
+     verified) says so plainly at the top — LOOP stays available
      and no unverified asset is ever presented as available. */
   if(pairVerifyFailed())html+='<div class="pair-warn">Couldn’t verify pairs — LOOP only right now</div>';
   PAIRS.forEach(function(g){
@@ -3915,7 +3935,14 @@ function renderPairPanel(){
         var gt='<span class="gt">'+escHtml(pairTargetLabel(p))+'</span>';
         html+='<button type="button" class="pair-opt'+(p.sym===selPair.sym?' sel':'')+'" role="option" aria-selected="'+(p.sym===selPair.sym)+'" data-act="pair-pick" data-sym="'+p.sym+'">'+pairIcon(p)+'<span class="sym">'+p.sym+'</span><span class="nm">'+p.name+'</span>'+gt+'<span class="check"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></button>';
       }else{
-        html+='<button type="button" class="pair-opt unavail" role="option" aria-selected="false" aria-disabled="true" disabled data-sym="'+p.sym+'">'+pairIcon(p)+'<span class="sym">'+p.sym+'</span><span class="nm">'+p.name+'</span><span class="na">Not available</span></button>';
+        /* Unverified rows stay disabled — never presented as
+           available. While a verification pass is running, or this
+           asset's own check is still in flight, the row says so;
+           once a pass has completed without verifying it, the row
+           is plainly Not available. */
+        var wlKey=String(p.address||'').toLowerCase();
+        var wlChecking=!!p.address&&((typeof PAIR_WL_BUSY!=='undefined'&&PAIR_WL_BUSY)||!!(typeof PAIR_WL!=='undefined'&&PAIR_WL&&PAIR_WL.pending&&PAIR_WL.pending[wlKey]));
+        html+='<button type="button" class="pair-opt unavail" role="option" aria-selected="false" aria-disabled="true" disabled data-sym="'+p.sym+'">'+pairIcon(p)+'<span class="sym">'+p.sym+'</span><span class="nm">'+p.name+'</span><span class="na">'+(wlChecking?'Checking…':'Not available')+'</span></button>';
       }
     });
   });
@@ -3944,6 +3971,19 @@ function togglePairPanel(force){
   panel.classList.toggle('open',open);
   btn.classList.toggle('open',open);
   btn.setAttribute('aria-expanded',open?'true':'false');
+  if(open&&typeof refreshPairWhitelist==='function'){
+    /* Opening the selector retries any pair whose live whitelist
+       check has not landed — just those assets, never a full
+       re-read — so a slow or partially failed first pass cannot
+       leave rows stuck unverified. refreshPairWhitelist itself
+       no-ops while a pass is already running or a launch is busy. */
+    var missing=[];
+    PAIRS.forEach(function(g){g.items.forEach(function(p){
+      if(p.address&&!pairWlRecord(p))missing.push(String(p.address).toLowerCase());
+    })});
+    if(missing.length)refreshPairWhitelist(missing);
+    renderPairPanel();
+  }
 }
 function pickPair(sym){
   var p=findPair(sym);
@@ -5507,53 +5547,126 @@ function launchValueWei(isERC20,launchFee,openBuyWei){
   return isERC20?launchFee:launchFee+openBuyWei;
 }
 /* ===== Live pair-whitelist state (Create wizard) ===================
-   PAIR_WL is the cached result of reading pairWhitelisted(asset)
-   and graduationThreshold(asset) from SakuraConfig for every
-   registry asset, through the hedged read stack, with the same
-   TTL discipline as the other pre-flight reads (CACHE_TTL). An
-   asset is selectable ONLY when wl == true and th > 0. A failed
-   read marks failed=true and leaves ok=false, so every ERC20
-   option renders disabled with the "Couldn't verify pairs" note —
-   an unverified asset is never presented as available. */
-var PAIR_WL={at:0,ok:false,failed:false,map:{}};
+   PAIR_WL caches pairWhitelisted(asset) + graduationThreshold(asset)
+   read from SakuraConfig for every registry asset. Verification is
+   PROGRESSIVE and per asset: each asset is read on its own through
+   a hedged two-endpoint attempt and published into PAIR_WL.map the
+   moment it lands (applyPairWhitelist folds it into the selector),
+   so one slow or dead endpoint — or one slow asset — can no longer
+   fail or stall the whole registry the way the old all-or-nothing
+   pass did (live incident 27 Nov: the sequential pass needed ~52 s
+   on the slow endpoint against a 15 s hedge cap, and every ERC20
+   pair rendered "Not available" although the pairs are whitelisted
+   on-chain). An asset is selectable ONLY when its own record shows
+   wl == true and th > 0; an unverified asset is never presented as
+   available. PAIR_WL.done marks that a pass has completed (every
+   targeted asset attempted); PAIR_WL.at stamps the last completed
+   FULL pass and drives the CACHE_TTL anti-stampede guard, exactly
+   as the other pre-flight reads. failed is the total-failure case
+   only: a completed pass that verified zero assets. */
+var PAIR_WL={at:0,ok:false,failed:false,done:false,map:{},pending:{}};
 var PAIR_WL_BUSY=false;
-async function refreshPairWhitelist(){
+/* Per-attempt cap for ONE asset's two sequential Config calls. The
+   shared hedge in withReadFailover caps an attempt at
+   min(timeoutMs,15000)=15 s, tuned for single-call reads; the slow
+   endpoint's worst observed single call was ~8 s, so a two-call
+   attempt can need ~16 s and would die under the shared cap even
+   though the endpoint is alive. The pair whitelist therefore runs
+   its own small hedge at 20 s per attempt (pairWlReadAsset below);
+   every other read on the site keeps the shared behaviour. */
+var PAIR_WL_ATTEMPT_MS=20000;
+function pairWlDelay(ms){return new Promise(function(res){setTimeout(res,ms)})}
+/* Hedged read of ONE asset's whitelist record: the same race as
+   withReadFailover (both endpoints fired at once, first success
+   wins and becomes the preferred endpoint, the loser's rejection
+   is swallowed), with the 20 s per-attempt cap above. Each racer
+   captures the configRO bound to ITS endpoint before starting. */
+function pairWlReadAsset(asset){
+  var urls=readEndpoints();
+  var racers=urls.map(function(url){
+    setReadProvider(url);
+    var cfg=configRO;
+    var p=(async function(){
+      var wl=await cfg.pairWhitelisted(asset.address);
+      var th=await cfg.graduationThreshold(asset.address);
+      return {wl:!!wl,th:th};
+    })();
+    var timed=withTimeout(p,PAIR_WL_ATTEMPT_MS,'Pair whitelist read');
+    timed.catch(function(){}); /* the loser's rejection is expected */
+    return timed.then(function(v){return {url:url,value:v}});
+  });
+  return new Promise(function(resolve,reject){
+    var pending=racers.length,done=false,firstErr=null;
+    racers.forEach(function(r){
+      r.then(function(res){
+        if(done)return; done=true;
+        if(liveRpcUrl!==res.url)setReadProvider(res.url);
+        resolve(res.value);
+      },function(e){
+        if(!firstErr)firstErr=e;
+        pending--;
+        if(pending===0&&!done){done=true;reject(firstErr||e)}
+      });
+    });
+  });
+}
+/* Verify ONE registry asset and publish its record the moment the
+   read lands. A failed read leaves the asset unverified (any older
+   record is kept — last-known, like the rest of the site) and the
+   asset is retried on the next pass or panel-open retry. */
+async function pairWlVerifyOne(asset){
+  var key=String(asset.address).toLowerCase();
+  PAIR_WL.pending[key]=true;
+  try{
+    var rec=await pairWlReadAsset(asset);
+    PAIR_WL.map[key]={wl:!!rec.wl,th:rec.th};
+    PAIR_WL.ok=true; PAIR_WL.failed=false;
+    applyPairWhitelist();
+  }catch(e){
+    /* stays unverified — never presented as available */
+  }finally{
+    delete PAIR_WL.pending[key];
+  }
+}
+/* Progressive pair-whitelist pass. With no argument it verifies
+   the whole registry (stamped into PAIR_WL.at on completion and
+   TTL-guarded like the other pre-flight reads). With an array of
+   lowercase addresses it is a targeted retry of just those assets
+   (the pair panel kicks one when it opens with unverified rows)
+   and bypasses the TTL guard. Asset starts are staggered by
+   120 ms so first calls never form one large JSON-RPC batch on
+   either endpoint (the explorer endpoint rejects batches over 5
+   with HTTP 413). Assets verify concurrently and publish
+   independently: the pass completes when every targeted asset has
+   been attempted, but no asset's publication waits for any other. */
+async function refreshPairWhitelist(only){
   if(PAIR_WL_BUSY||launchBusy)return;
-  if(PAIR_WL.ok&&PAIR_WL.at&&Date.now()-PAIR_WL.at<=CACHE_TTL)return;
+  var targeted=Array.isArray(only)&&only.length>0;
+  if(!targeted&&PAIR_WL.done&&PAIR_WL.at&&Date.now()-PAIR_WL.at<=CACHE_TTL)return;
+  var assets=W3C.pairAssets||[];
+  var list=targeted?assets.filter(function(a){return only.indexOf(String(a.address).toLowerCase())>=0}):assets.slice();
+  if(!list.length)return;
   PAIR_WL_BUSY=true;
   try{
     var okE=await ensureEthers();
     if(!okE)throw new Error('Web3 library unavailable');
     if(!readProvider||!configRO)setReadProvider(W3C.rpcUrl);
-    var assets=W3C.pairAssets||[];
-    var map=await withReadFailover('Pair whitelist read',25000,function(){
-      var cfg=configRO;
-      return (async function(){
-        var out={};
-        /* Chunked: at most 2 assets (4 calls) in flight at once,
-           chunks awaited in order. Firing all 15 assets at once
-           makes ethers batch ~30 calls into one JSON-RPC batch,
-           which the explorer endpoint rejects (HTTP 413, max batch
-           size 5) — on a flaky connection that failed the whole
-           read and disabled every ERC20 pair even though the pairs
-           are whitelisted on-chain. Same cure as the Treasury
-           revenue read (v89). */
-        for(var ci=0;ci<assets.length;ci+=2){
-          await Promise.all(assets.slice(ci,ci+2).map(async function(a){
-            var wl=await cfg.pairWhitelisted(a.address);
-            var th=await cfg.graduationThreshold(a.address);
-            out[String(a.address).toLowerCase()]={wl:!!wl,th:th};
-          }));
-        }
-        return out;
-      })();
-    });
-    PAIR_WL={at:Date.now(),ok:true,failed:false,map:map};
-    applyPairWhitelist();
+    await Promise.all(list.map(async function(a,i){
+      if(i>0)await pairWlDelay(i*120);
+      await pairWlVerifyOne(a);
+    }));
+    PAIR_WL.done=true;
+    PAIR_WL.ok=pairWlVerifiedCount()>0;
+    PAIR_WL.failed=!PAIR_WL.ok;
+    if(!targeted)PAIR_WL.at=Date.now();
   }catch(e){
-    PAIR_WL.failed=true; PAIR_WL.at=Date.now();
-    if(!regionProtected()&&typeof syncEco==='function')syncEco();
-  }finally{PAIR_WL_BUSY=false}
+    PAIR_WL.done=true;
+    PAIR_WL.failed=pairWlVerifiedCount()===0;
+    if(!targeted)PAIR_WL.at=Date.now();
+  }finally{
+    PAIR_WL_BUSY=false;
+    applyPairWhitelist();
+  }
 }
 /* Fold the verified whitelist state into the wizard's PAIRS
    view-model: each verified asset's graduation label is formatted
