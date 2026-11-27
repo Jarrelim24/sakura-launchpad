@@ -5530,11 +5530,21 @@ async function refreshPairWhitelist(){
       var cfg=configRO;
       return (async function(){
         var out={};
-        await Promise.all(assets.map(async function(a){
-          var wl=await cfg.pairWhitelisted(a.address);
-          var th=await cfg.graduationThreshold(a.address);
-          out[String(a.address).toLowerCase()]={wl:!!wl,th:th};
-        }));
+        /* Chunked: at most 2 assets (4 calls) in flight at once,
+           chunks awaited in order. Firing all 15 assets at once
+           makes ethers batch ~30 calls into one JSON-RPC batch,
+           which the explorer endpoint rejects (HTTP 413, max batch
+           size 5) — on a flaky connection that failed the whole
+           read and disabled every ERC20 pair even though the pairs
+           are whitelisted on-chain. Same cure as the Treasury
+           revenue read (v89). */
+        for(var ci=0;ci<assets.length;ci+=2){
+          await Promise.all(assets.slice(ci,ci+2).map(async function(a){
+            var wl=await cfg.pairWhitelisted(a.address);
+            var th=await cfg.graduationThreshold(a.address);
+            out[String(a.address).toLowerCase()]={wl:!!wl,th:th};
+          }));
+        }
         return out;
       })();
     });
