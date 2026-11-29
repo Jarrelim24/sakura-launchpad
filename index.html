@@ -2967,6 +2967,11 @@ function ageToHours(age){
    on window.__tokenSummaries; until a token's summary lands it
    simply sorts as "no recent trades". */
 function feedSummary(t){var m=window.__tokenSummaries;if(!m)return null;return m[String(t.addr||'').toLowerCase()]||null}
+/* True while the token's first trade summary is queued or in
+   flight; the web3 layer publishes the pending set on
+   window.__summaryPending. Card painters show skeleton
+   placeholders in the summary's slots while it is pending. */
+function summaryPending(t){var m=window.__summaryPending;if(!m)return false;return !!m[String((t&&(t.addr||t.address))||'').toLowerCase()]}
 function metricSort(list,metric){
   list.sort(function(a,b){
     var sa=feedSummary(a),sb=feedSummary(b);
@@ -3180,7 +3185,7 @@ function cardHolders(t){
 function priceRowSig(t){
   var s=feedSummary(t);
   var usd=(typeof LOOP_USD!=='undefined'&&LOOP_USD)?'u':'l';
-  if(!s)return t.priceText+'|none|'+usd;
+  if(!s)return t.priceText+'|'+(summaryPending(t)?'pend':'none')+'|'+usd;
   return t.priceText+'|'+(s.chg24==null?'x':s.chg24.toFixed(2))+'|'+(s.totalTrades||0)+'|'+(s.recent24?'r':'o')+'|'+usd;
 }
 function priceRowHtml(t){
@@ -3192,6 +3197,7 @@ function priceRowHtml(t){
      so in words instead of inventing a figure. */
   var h='<span class="bcard-price-val">'+escHtml(t.priceText)+'</span>';
   var s=feedSummary(t);
+  if(!s&&summaryPending(t))h+='<span class="skel" style="width:56px;height:12px;flex:none" aria-hidden="true"></span>';
   if(s){
     if(!s.totalTrades)h+='<span class="bcard-quiet">No trades yet</span>';
     else if(!s.recent24)h+='<span class="bcard-quiet">No trades in the last 24h</span>';
@@ -3203,7 +3209,7 @@ function cardBottomSig(t){
   var s=feedSummary(t);
   var usd=(typeof LOOP_USD!=='undefined'&&LOOP_USD)?'u':'l';
   var hc=cardHolders(t);
-  return (s?s.vol24hLoop.toFixed(6):'none')+'|'+(s?s.prices.join(','):'')+'|'+(hc==null?'x':hc)+'|'+usd;
+  return (s?s.vol24hLoop.toFixed(6):(summaryPending(t)?'pend':'none'))+'|'+(s?s.prices.join(','):'')+'|'+(hc==null?'x':hc)+'|'+usd;
 }
 function cardBottomHtml(t){
   var s=feedSummary(t);
@@ -3212,6 +3218,7 @@ function cardBottomHtml(t){
   var hc=cardHolders(t);
   if(hc!=null)h+='<span class="bcard-holders">'+Number(hc).toLocaleString('en-US')+' holders</span>';
   if(s&&s.prices.length>=3)h+=sparkSvg(s.prices);
+  if(!s&&summaryPending(t))h+='<span class="skel" style="width:44%;height:13px" aria-hidden="true"></span>';
   return h;
 }
 var STAR_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.5 5.1 5.6.8-4 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-4 5.6-.8Z"/></svg>';
@@ -3456,7 +3463,9 @@ function renderTokens(){
 }
 function skelCardsHtml(){
   var one='<div class="bcard skel-card" aria-hidden="true"><span class="bcard-head"><span class="skel" style="width:52px;height:52px;border-radius:50%"></span><span style="flex:1;min-width:0"><span class="skel" style="width:38%;height:15px"></span><span class="skel" style="width:55%;height:12px;margin-top:7px"></span></span></span><span class="skel" style="width:46%;height:24px;margin-top:10px"></span><span class="skel" style="width:70%;height:13px;margin-top:9px"></span><span class="skel" style="width:88%;height:13px;margin-top:8px"></span></div>';
-  return one+one+one+one;
+  /* A full first page of placeholders (PAGE_SIZE cards), so the
+     grid opens at its real height instead of growing into place. */
+  var html=''; for(var n=0;n<10;n++)html+=one; return html;
 }
 function setListPage(p){
   var before=listPage; listPage=p; LIST_USER_ACT=true; renderTokens();
@@ -5497,6 +5506,22 @@ function pegLoopCached(addr){
   var v=PEG_PRICES[String(addr).toLowerCase()];
   return (v!=null&&v>0n)?v:null;
 }
+/* Per-block eth_call memo: within one block an eth_call result
+   is deterministic, so a settled success can be shared by every
+   reader in that block instead of being re-issued. Only settled
+   successes are stored — in-flight promises are never shared, so
+   a slow or failing call can neither block nor poison another
+   reader — and the whole cache is dropped the moment LIVE_BLOCK
+   moves: nothing persists across blocks. */
+var PBLOCK_CACHE={block:undefined,vals:{}};
+function perBlockCall(key,producer,storable){
+  if(PBLOCK_CACHE.block!==LIVE_BLOCK)PBLOCK_CACHE={block:LIVE_BLOCK,vals:{}};
+  if(Object.prototype.hasOwnProperty.call(PBLOCK_CACHE.vals,key))return Promise.resolve(PBLOCK_CACHE.vals[key]);
+  return Promise.resolve().then(producer).then(function(v){
+    if(storable==null||storable(v))PBLOCK_CACHE.vals[key]=v;
+    return v;
+  });
+}
 async function refreshPegPrices(addrs){
   if(!addrs||!addrs.length)return;
   if(PEG_AT&&Date.now()-PEG_AT<60000)return;
@@ -5506,8 +5531,17 @@ async function refreshPegPrices(addrs){
       var peg=pegRO;
       return (async function(){
         var out={};
-        for(var i=0;i<addrs.length;i++){
-          try{var p=await peg.priceLoop(addrs[i]);if(p!=null&&p>0n)out[String(addrs[i]).toLowerCase()]=p}catch(e){}
+        /* Assets priced in parallel chunks of 4 through the
+           per-block memo (one block's priceLoop per asset is
+           issued at most once, however many readers ask). A
+           failed or non-positive price simply stays out of the
+           result, exactly as the sequential loop behaved. */
+        for(var ci=0;ci<addrs.length;ci+=4){
+          var chunk=addrs.slice(ci,ci+4);
+          var ps=await Promise.all(chunk.map(function(a){
+            return perBlockCall('peg:'+String(a).toLowerCase(),function(){return peg.priceLoop(a)},function(v){return v!=null&&v>0n}).then(function(p){return p},function(){return null});
+          }));
+          chunk.forEach(function(a,ai){var p=ps[ai];if(p!=null&&p>0n)out[String(a).toLowerCase()]=p});
         }
         return out;
       })();
@@ -6486,7 +6520,13 @@ async function withReadFailover(label,timeoutMs,makeRead){
   });
 }
 function setReadProvider(url){
-  readProvider=new ethers.JsonRpcProvider(url,{chainId:W3C.chainId,name:'loop'});
+  /* Per-endpoint JSON-RPC batch cap: the Blockscout gateway
+     (explorer.*) rejects batches larger than 5 with HTTP 413, so
+     its provider is capped at 4; the official RPC accepted test
+     batches of 50, so it keeps a roomy cap. batchStallTime stays
+     at ethers' snappy 10ms so coalescing never adds real delay. */
+  var batchCap=(url&&url.indexOf('explorer.')>-1)?4:50;
+  readProvider=new ethers.JsonRpcProvider(url,{chainId:W3C.chainId,name:'loop'},{batchMaxCount:batchCap,batchStallTime:10});
   factoryRO=new ethers.Contract(W3C.contracts.factory,W3C.abi.factory,readProvider);
   factoryROs=(W3C.contracts.factories&&W3C.contracts.factories.length?W3C.contracts.factories:[{address:W3C.contracts.factory,generation:1}]).map(function(f){var fa=(typeof f==='string'?f:(f.address||f.addr));var fg=(f&&typeof f==='object'&&f.generation!=null)?f.generation:generationForFactoryAddr(fa);return {addr:fa,generation:fg,c:new ethers.Contract(fa,W3C.abi.factory,readProvider)}});
   vaultRO=new ethers.Contract(W3C.contracts.feeVault,W3C.abi.feeVault,readProvider);
@@ -7458,6 +7498,11 @@ function bsResolveTradeKinds(t){
    nodes move, photos are untouched. */
 var TOKEN_SUMMARIES={};
 window.__tokenSummaries=TOKEN_SUMMARIES;
+/* Tokens whose first summary is queued or in flight; the card
+   painters read it via window.__summaryPending to show skeleton
+   placeholders in the summary slots until the summary lands. */
+var SUMMARY_PENDING={};
+window.__summaryPending=SUMMARY_PENDING;
 /* Live trade flash support: FLASH_SEEN[key] is the timestamp of
    the newest trade the last COMPLETED summary for that token had
    seen. A later summary whose newest trade is strictly newer
@@ -7588,6 +7633,28 @@ async function fetchTokenSummaryRun(t,key){
   SUMMARY_AT[key]=Date.now();
   delete SUMMARY_INFLIGHT[key];
 }
+/* Summary deferral, one-shot per page load: the first PAGE_SIZE
+   tokens in display order are the visible set and run at once;
+   the rest are deferred until the priority tier settles, the
+   reader scrolls or touches, or 4 seconds elapse — whichever
+   comes first. What a summary computes is unchanged; only the
+   order and start timing of the fetches move, so the visible
+   cards settle first instead of competing with the whole
+   registry for the explorer endpoint. */
+var SUM_DEFER_RELEASED=false, sumDeferTimer=null, sumDeferWaiters=[];
+function releaseDeferredSummaries(){
+  if(SUM_DEFER_RELEASED)return;
+  SUM_DEFER_RELEASED=true;
+  if(sumDeferTimer){clearTimeout(sumDeferTimer);sumDeferTimer=null}
+  var ws=sumDeferWaiters; sumDeferWaiters=[];
+  ws.forEach(function(r){r()});
+}
+function waitDeferredRelease(){
+  if(SUM_DEFER_RELEASED)return Promise.resolve();
+  return new Promise(function(res){sumDeferWaiters.push(res)});
+}
+window.addEventListener('scroll',releaseDeferredSummaries,{passive:true});
+window.addEventListener('touchmove',releaseDeferredSummaries,{passive:true});
 function scheduleSummaries(){
   if(summaryTimer)return;
   summaryTimer=setTimeout(function(){
@@ -7595,11 +7662,40 @@ function scheduleSummaries(){
     var now=Date.now();
     var todo=LIVE_TOKENS.filter(function(t){var k=String(t.address).toLowerCase();return !(SUMMARY_AT[k]&&now-SUMMARY_AT[k]<60000)});
     if(!todo.length)return;
+    /* Display order first: rank each token by its position in
+       the current feed view so the visible cards' summaries are
+       computed before off-screen ones. Tokens not in the current
+       view sort last, keeping registry order among themselves
+       (Array.prototype.sort is stable). */
+    try{
+      var rank={};
+      filteredTokens().forEach(function(f,i){rank[String(f.addr||'').toLowerCase()]=i});
+      todo.sort(function(a,b){
+        var ra=rank[String(a.address).toLowerCase()], rb=rank[String(b.address).toLowerCase()];
+        if(ra==null&&rb==null)return 0;
+        if(ra==null)return 1;
+        if(rb==null)return -1;
+        return ra-rb;
+      });
+    }catch(e){}
+    /* Every queued token is marked pending up front, so its card
+       shows the skeleton placeholders while it waits its turn. */
+    todo.forEach(function(t){SUMMARY_PENDING[String(t.address).toLowerCase()]=1});
+    try{renderTokens()}catch(e){}
+    var prioN=Math.min(PAGE_SIZE,todo.length), prioSettled=0;
+    if(!SUM_DEFER_RELEASED){
+      if(sumDeferTimer)clearTimeout(sumDeferTimer);
+      sumDeferTimer=setTimeout(releaseDeferredSummaries,4000);
+    }
     var idx=0;
     async function worker(){
       while(idx<todo.length){
-        var t=todo[idx++];
-        await fetchTokenSummary(t);
+        var myIdx=idx++;
+        var t=todo[myIdx];
+        var key=String(t.address).toLowerCase();
+        if(myIdx>=prioN)await waitDeferredRelease();
+        try{await fetchTokenSummary(t)}finally{delete SUMMARY_PENDING[key]}
+        if(myIdx<prioN){prioSettled++;if(prioSettled>=prioN)releaseDeferredSummaries()}
         try{renderTokens()}catch(e){}
       }
     }
@@ -8363,9 +8459,15 @@ async function fetchLensState(){
          immediately after this invocation returns its promise. */
       var prov=readProvider,lens=lensRO;
       return (async function(){
+        /* The block number is requested CONCURRENTLY with the
+           Lens getState, not sequentially after it: both requests
+           issued in the same tick coalesce into one batched POST
+           per endpoint. The stamp is only a freshness label —
+           monotonicity is guarded downstream — and a failed block
+           read still lands as null, exactly as before. */
+        var blkP=withTimeout(prov.getBlockNumber(),10000,'Block number read').then(function(b){return b},function(){return null});
         var res=await lens.getState(LENS_FACTORY_ADDRS,W3C.contracts.config);
-        var blk=null;
-        try{blk=await withTimeout(prov.getBlockNumber(),10000,'Block number read')}catch(e){}
+        var blk=await blkP;
         return {config:res[0],tokens:res[1],block:blk};
       })();
     });
@@ -8508,7 +8610,7 @@ async function loadLiveTokensInner(){
     try{
       var cfgNow=configRO;
       if(cfgNow){
-        var gt=await withTimeout(cfgNow.graduationThreshold(ZERO_ADDR),10000,'Graduation threshold read');
+        var gt=await perBlockCall('gradthr:'+ZERO_ADDR,function(){return withTimeout(cfgNow.graduationThreshold(ZERO_ADDR),10000,'Graduation threshold read')},function(v){return v!=null&&v>0n});
         if(gt!=null&&gt>0n)LENS_CONFIG.gradThreshold=gt;
       }
     }catch(e){}
