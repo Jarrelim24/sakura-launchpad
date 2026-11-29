@@ -1821,6 +1821,8 @@ body.in-promote{padding-bottom:96px}
 .side-chip{display:inline-flex;align-items:center;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}
 .side-chip.buy{background:color-mix(in srgb,var(--green) 15%, transparent);color:var(--green)}
 .side-chip.sell{background:color-mix(in srgb,var(--red) 13%, transparent);color:var(--red)}
+.side-chip.add{background:color-mix(in srgb,var(--muted) 15%, transparent);color:var(--muted)}
+.side-chip.remove{background:color-mix(in srgb,var(--gold) 15%, transparent);color:var(--gold)}
 .tx-ic{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;color:var(--faint);border-radius:7px}
 .tx-ic:hover{color:var(--pink-dark)}
 .tx-ic svg{width:14px;height:14px}
@@ -6814,8 +6816,12 @@ function buildTradeRow(t,e){
   var tr=document.createElement('tr');
   tr.setAttribute('data-tkey',tradeKeyOf(e));
   var buy=e.args.isBuy;
+  var kind=e.args.kind;
+  var chip=kind==='add'?'<span class="side-chip add" data-side="1">Add</span>'
+    :kind==='remove'?'<span class="side-chip remove" data-side="1">Remove</span>'
+    :'<span class="side-chip '+(buy?'buy':'sell')+'" data-side="1">'+(buy?'Buy':'Sell')+'</span>';
   var txSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
-  tr.innerHTML='<td><span class="side-chip '+(buy?'buy':'sell')+'">'+(buy?'Buy':'Sell')+'</span></td>'
+  tr.innerHTML='<td>'+chip+'</td>'
     +'<td class="c-trader">'+truncAddr(e.args.trader)+'</td>'
     +'<td class="num">'+fmtTokUnits(e.args.tokenAmount,t.decimals)+' <span class="c-sym">'+escHtml(t.symbol)+'</span></td>'
     +'<td class="num" data-pair="1">'+(e.args.pairAmount!=null?fmtUnitsSmart(e.args.pairAmount,pairInfoForToken(t).dec):'—')+'</td>'
@@ -6871,7 +6877,8 @@ function renderTradesIncremental(t){
 }
 function updateTradeCounts(t){
   var store=tradeStoreFor(t);
-  var n=Object.keys(store.map).length;
+  var n=0;
+  Object.keys(store.map).forEach(function(k){var a=store.map[k]&&store.map[k].args;if(a&&(a.kind==='add'||a.kind==='remove'))return;n++});
   if(n&&(t.tradeCount==null||n>t.tradeCount))t.tradeCount=n;
   var st=el('dStatTrades'); if(st&&currentLive&&String(currentLive.address).toLowerCase()===String(t.address).toLowerCase())st.textContent=String(t.tradeCount!=null?t.tradeCount:n);
   if(dTab==='trades'){var tt=el('dTradesTotal'); if(tt)tt.textContent='Latest 20 of '+((t.tradeCount!=null?t.tradeCount:n)).toLocaleString('en-US')}
@@ -7116,6 +7123,7 @@ async function bsFetchTradesPage(t,useNext){
     if(bsIsOpen(t)){renderTradesIncremental(t);updateTradeCounts(t);paintChartFromStore(t)}
     bsPaintTradesState(t);
     bsResolveLoopAmounts(t);
+    bsResolveTradeKinds(t);
   }catch(e){
     st.error=true;
     bsPaintTradesState(t);
@@ -7335,6 +7343,100 @@ function bsResolveLoopAmounts(t){
       bsTradeEventAmount(t,e.transactionHash,e.args.isBuy,e.args.tokenAmount).then(function(pa){
         if(pa!=null)bsFillRowAmount(t,k,e,pa,info);
       });
+    });
+  });
+}
+/* ---------- Pair-event classification (liquidity Add / Remove) ----
+   The transfers feed classifies rows by token direction alone, so
+   a liquidity ADD (tokens sent INTO the pool) reads as a "Sell"
+   and a REMOVE (tokens taken OUT of the pool) as a "Buy". The
+   pair's own events in the transaction receipt say what the
+   transaction actually was: a Mint means liquidity was added, a
+   Burn means it was removed. Receipts are read through the page's
+   read provider and cached per transaction, in the same style as
+   bsTradeEventAmount: a failed or event-less read is
+   attempt-bounded (BS_LEG_MAX_ATTEMPTS) rather than permanently
+   cached, while a receipt that DID yield pair events is final —
+   receipts never change. */
+var BS_PAIR_MINT_TOPIC='0x4c209b5fc8ad50758f13e2e1088ba56a560dff690a1c6fef26394f4c03821c4f';
+var BS_PAIR_BURN_TOPIC='0xdccd412f0b1252819cb1fd330b93224ca42612892bb3f4f789976e6d81936496';
+var BS_PAIR_EV_BY_TX={};
+function bsPairEvents(t,txHash){
+  var h=String(txHash||'').toLowerCase();
+  var c=BS_PAIR_EV_BY_TX[h];
+  if(c&&c.promise)return c.promise;
+  if(c&&c.done){
+    if(c.flags&&(c.flags.mint||c.flags.burn))return Promise.resolve(c.flags);
+    if((c.attempts||0)>=BS_LEG_MAX_ATTEMPTS)return Promise.resolve(c.flags||null);
+  }
+  var attempts=((c&&c.attempts)||0)+1;
+  var entry={done:false,promise:null,flags:null,attempts:attempts};
+  BS_PAIR_EV_BY_TX[h]=entry;
+  entry.promise=(async function(){
+    await Promise.resolve();
+    var flags=null;
+    try{
+      if(readProvider&&t.pairAddr){
+        var rcpt=await readProvider.getTransactionReceipt(h);
+        if(rcpt&&rcpt.logs){
+          var pair=String(t.pairAddr).toLowerCase();
+          var mint=false,burn=false;
+          for(var i=0;i<rcpt.logs.length;i++){
+            var lg=rcpt.logs[i];
+            if(String(lg.address||'').toLowerCase()!==pair)continue;
+            var topic=(lg.topics&&lg.topics[0])?String(lg.topics[0]).toLowerCase():'';
+            if(topic===BS_PAIR_MINT_TOPIC)mint=true;
+            else if(topic===BS_PAIR_BURN_TOPIC)burn=true;
+          }
+          flags={mint:mint,burn:burn};
+        }
+      }
+    }catch(e){flags=null}
+    entry.done=true; entry.flags=flags; entry.promise=null;
+    return flags;
+  })();
+  return entry.promise;
+}
+/* Direction gating is required: a Mint only means "Add" for a row
+   whose tokens flowed INTO the pool (isBuy false), and a Burn only
+   means "Remove" for a row whose tokens flowed OUT of it (isBuy
+   true). The graduation crossing buy's receipt also carries the
+   migration Mint, but its row flows curve→buyer (isBuy true), so
+   it stays a Buy; anything unmatched keeps its Buy/Sell label. */
+function bsKindFromPairEvents(hasMint,hasBurn,isBuy){
+  if(hasMint&&!isBuy)return 'add';
+  if(hasBurn&&isBuy)return 'remove';
+  return null;
+}
+/* Resolve Add/Remove kinds for store rows, mirroring
+   bsResolveLoopAmounts: rows are only ever relabelled in place —
+   the chip is repainted, the row node is never rebuilt. Rows whose
+   receipt shows no qualifying pair event are marked checked so
+   their receipts are not re-read every cycle (the per-tx cache
+   already makes repeats cheap). Curve-phase rows have no pair
+   involvement: without a pair address nothing here runs and they
+   keep their Buy/Sell labels. */
+function bsResolveTradeKinds(t){
+  if(!t||!t.pairAddr)return;
+  var store=tradeStoreFor(t);
+  Object.keys(store.map).forEach(function(k){
+    var e=store.map[k];
+    if(!e||!e.args||e.args.kind||e.kindChecked||!e.transactionHash)return;
+    bsPairEvents(t,e.transactionHash).then(function(flags){
+      if(!flags)return;
+      e.kindChecked=true;
+      var kind=bsKindFromPairEvents(flags.mint,flags.burn,!!e.args.isBuy);
+      if(!kind)return;
+      e.args.kind=kind;
+      if(bsIsOpen(t)){
+        var row=document.querySelector('#dTradesBody tr[data-tkey="'+k+'"]');
+        if(row){
+          var chip=row.querySelector('[data-side]');
+          if(chip){chip.className='side-chip '+kind;chip.textContent=(kind==='add'?'Add':'Remove')}
+        }
+      }
+      updateTradeCounts(t);
+      paintChartFromStore(t);
     });
   });
 }
@@ -11803,6 +11905,7 @@ function chartPricedTrades(t){
   var info=pairInfoForToken(t);
   storeTradesSorted(t,false).forEach(function(e){
     if(!e.args||e.args.spotPriceAfter==null)return;
+    if(e.args.kind==='add'||e.args.kind==='remove')return;
     var ts=e.ts!=null?e.ts:(e.blockNumber?BLOCK_TS_CACHE[e.blockNumber]:null);
     if(ts==null)return;
     var priceWei=null, volWei=null;
