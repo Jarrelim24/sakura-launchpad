@@ -11090,6 +11090,25 @@ async function refreshLiveBalance(){
     paintQuickChips();
   }catch(e){lb.textContent='Balance couldn’t be loaded.'}
 }
+/* Curve buy cap (gen-6+): the curve truncates a buy whose
+   net-of-fees input would push the real reserves past the
+   graduation threshold — it spends only the gross whose net fills
+   the reserves exactly to the threshold and refunds the rest in
+   the same transaction. Quotes and minimum-outs are therefore
+   computed from the CAPPED net input: the raw formula overstates
+   the receive on a curve-completing buy, and a minimum-out derived
+   from it fails the contract's slippage check at estimation.
+   Returns {eff, excess}: eff is the net input the quote must use;
+   excess is the gross amount the curve refunds (0n on a normal
+   buy, and whenever the cap data is unavailable). */
+function curveCappedEff(t,weiIn,feeBps){
+  var eff=weiIn*BigInt(10000-feeBps)/10000n;
+  if(!t||t.threshold==null||t.realReserves==null||feeBps>=10000)return{eff:eff,excess:0n};
+  var headroom=t.threshold-t.realReserves;
+  if(headroom<=0n||eff<=headroom)return{eff:eff,excess:0n};
+  var grossFill=(headroom*10000n+BigInt(9999-feeBps))/BigInt(10000-feeBps);
+  return{eff:headroom,excess:weiIn-grossFill};
+}
 function liveCalc(){
   var t=currentLive; if(!t||detailMode!=='live')return;
   var amt=tradeAmountNum();
@@ -11158,12 +11177,16 @@ function liveCalc(){
   try{
     if(side==='buy'){
       var est=0n;
+      var capNote=null;
       if(amt>0){
         var weiIn=parseUnitsJS(String(amt),lcDec);
-        var eff=weiIn*BigInt(10000-feeBps)/10000n;
-        est=t.virtualToken*eff/(t.virtualPair+eff);
+        var cap=curveCappedEff(t,weiIn,feeBps);
+        est=t.virtualToken*cap.eff/(t.virtualPair+cap.eff);
+        if(cap.excess>0n)capNote='This buy completes the curve. Excess ≈ '+fmtUnitsSmart(cap.excess,lcDec)+' '+lcSym+' is refunded.';
       }
       el('tradeReceive').textContent=fmtTokUnits(est,t.decimals)+' $'+t.symbol;
+      var qn2=el('quoteNote');
+      if(qn2){if(capNote){qn2.textContent=capNote;qn2.style.display='block'}else{qn2.style.display='none'}}
       setTradeFeeLine(amt>0?amt*(t.tradingFeeBps+taxOnCurveBps(t))/10000:null,lcSym,t.tradingFeeBps+taxOnCurveBps(t));
     }else{
       var out=0n;
@@ -11527,7 +11550,7 @@ async function doLiveTrade(){
     var tx;
     if(side==='buy'){
       var weiIn=trInfo.native?ethers.parseEther(amtStr):ethers.parseUnits(amtStr,trInfo.dec);
-      var eff=weiIn*BigInt(10000-feeBps)/10000n;
+      var eff=curveCappedEff(t,weiIn,feeBps).eff;
       var est=t.virtualToken*eff/(t.virtualPair+eff);
       /* The chosen slippage (preset or Custom) sets the curve
          minimum-out too — one slippage state for every builder. */
