@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Sakura Launchpad Docs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#000000;
+    --panel:#0a0a0a;
+    --panel2:#111111;
+    --border:#262626;
+    --border-soft:#1c1c1c;
+    --text:#f5f5f5;
+    --muted:#a3a3a3;
+    --muted2:#737373;
+    --pink:#ff7eb6;
+    --pink-strong:#f95d9a;
+    --pink-soft:rgba(255,126,182,.12);
+    --pink-border:rgba(255,126,182,.35);
+    --radius:12px;
+    --topbar-h:60px;
+    --sidebar-w:272px;
+    --outline-w:220px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15.5px;line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--pink);text-decoration:none}
+  a:hover{text-decoration:underline}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  ::selection{background:var(--pink);color:#000}
+
+  /* ---------- Top bar ---------- */
+  .topbar{position:fixed;inset:0 0 auto 0;height:var(--topbar-h);z-index:50;display:flex;align-items:center;gap:14px;padding:0 16px;background:rgba(0,0,0,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .menu-btn{display:none;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;border:1px solid var(--border);border-radius:9px;background:var(--panel);color:var(--text);cursor:pointer;font-size:18px;flex:0 0 auto}
+  .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text);font-weight:700;font-size:15px;letter-spacing:-.01em}
+  .brand:hover{text-decoration:none}
+  .brand .flower{width:30px;height:30px;border-radius:9px;background:var(--pink-soft);border:1px solid var(--pink-border);display:grid;place-items:center;font-size:16px;line-height:1}
+  .brand small{color:var(--muted);font-weight:500}
+  .search-wrap{margin-left:auto;position:relative;width:min(420px,52vw)}
+  .search-wrap input{width:100%;height:38px;border:1px solid var(--border);border-radius:9px;background:var(--panel2);color:var(--text);padding:0 12px 0 36px;font:inherit;font-size:14px;outline:none}
+  .search-wrap input:focus{border-color:var(--pink-border);box-shadow:0 0 0 3px var(--pink-soft)}
+  .search-wrap input::placeholder{color:var(--muted2)}
+  .search-wrap .mag{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted2);font-size:14px;pointer-events:none}
+  .search-results{position:absolute;top:calc(100% + 8px);right:0;left:0;background:#0d0d0d;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.7);display:none;max-height:60vh;overflow-y:auto}
+  .search-results.open{display:block}
+  .search-results button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--border-soft);color:var(--text);padding:10px 14px;cursor:pointer;font:inherit}
+  .search-results button:last-child{border-bottom:0}
+  .search-results button:hover,.search-results button.active{background:var(--pink-soft)}
+  .search-results .sr-title{font-size:14px;font-weight:600}
+  .search-results .sr-snip{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .search-results .sr-empty{padding:14px;font-size:13.5px;color:var(--muted)}
+  .top-link{white-space:nowrap;font-size:13.5px;font-weight:600;border:1px solid var(--border);border-radius:9px;padding:8px 13px;color:var(--text);display:inline-flex;align-items:center;min-height:38px}
+  .top-link:hover{border-color:var(--pink-border);color:var(--pink);text-decoration:none}
+
+  /* ---------- Layout ---------- */
+  .layout{display:flex;padding-top:var(--topbar-h);max-width:1440px;margin:0 auto}
+  .scrim{display:none}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{position:sticky;top:var(--topbar-h);height:calc(100vh - var(--topbar-h));width:var(--sidebar-w);flex:0 0 var(--sidebar-w);overflow-y:auto;padding:22px 14px 40px 18px;border-right:1px solid var(--border-soft)}
+  .nav-group{margin-bottom:22px}
+  .nav-group-title{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);padding:0 10px;margin:0 0 7px}
+  .nav-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:0;border-radius:8px;color:#d4d4d4;font:inherit;font-size:14px;font-weight:500;padding:7px 10px;cursor:pointer;min-height:36px}
+  .nav-item:hover{background:var(--panel2);color:#fff}
+  .nav-item.active{background:var(--pink-soft);color:var(--pink)}
+  .nav-item .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.45;flex:0 0 auto}
+  .nav-item.active .dot{opacity:1;background:var(--pink)}
+  .sidebar-foot{margin-top:8px;padding:12px 10px;border-top:1px solid var(--border-soft);font-size:12.5px;color:var(--muted2);line-height:1.6}
+
+  /* ---------- Main ---------- */
+  main{flex:1;min-width:0;padding:36px 44px 20px;max-width:820px}
+  .page{display:none;animation:fade .18s ease}
+  .page.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.page{animation:none}html{scroll-behavior:auto}}
+  .page h1{font-size:34px;line-height:1.15;letter-spacing:-.03em;margin:0 0 10px;font-weight:800}
+  .page .lede{font-size:17px;color:var(--muted);margin:0 0 26px;line-height:1.65}
+  .page h2{font-size:21px;letter-spacing:-.02em;margin:36px 0 10px;font-weight:700;scroll-margin-top:calc(var(--topbar-h) + 16px)}
+  .page h2:first-of-type{margin-top:8px}
+  .page p{margin:0 0 14px;color:#e5e5e5}
+  .page ul,.page ol{margin:0 0 16px;padding-left:22px;color:#e5e5e5}
+  .page li{margin-bottom:6px}
+  .page li::marker{color:var(--pink)}
+  .page strong{color:#fff}
+  code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em;background:var(--panel2);border:1px solid var(--border-soft);border-radius:6px;padding:1px 6px;color:#ffd7e8;word-break:break-all}
+  .codeblock{border:1px solid var(--border);border-radius:var(--radius);background:#050505;margin:16px 0 22px;overflow:hidden}
+  .code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px 7px 14px;background:var(--panel2);border-bottom:1px solid var(--border-soft)}
+  .code-head span{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.05em}
+  .codeblock pre{margin:0;padding:14px 16px;overflow-x:auto}
+  .codeblock pre code{display:block;background:none;border:0;border-radius:0;padding:0;font-size:13px;line-height:1.65;color:#f3c6da;white-space:pre;word-break:normal}
+  .fn-list{margin:0 0 16px;padding-left:22px;color:#e5e5e5}
+  .fn-list li{margin-bottom:7px}
+  .callout{border:1px solid var(--pink-border);background:var(--pink-soft);border-radius:var(--radius);padding:14px 16px;margin:18px 0;font-size:14.5px}
+  .callout p{margin:0;color:#f5e6ee}
+  .callout.neutral{border-color:var(--border);background:var(--panel); }
+  .callout.neutral p{color:var(--muted)}
+  .steps{display:grid;gap:10px;margin:18px 0}
+  .step{display:flex;gap:14px;border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;background:var(--panel)}
+  .step-num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--pink);color:#000;font-weight:800;font-size:13.5px;display:grid;place-items:center;margin-top:2px}
+  .step h3{margin:0 0 3px;font-size:15px}
+  .step p{margin:0;font-size:14px;color:var(--muted)}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0}
+  .flow .node{border:1px solid var(--pink-border);background:var(--pink-soft);color:#ffd7e8;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:600}
+  .flow .arrow{color:var(--muted2)}
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);margin:16px 0 22px;background:var(--panel)}
+  table{border-collapse:collapse;width:100%;font-size:14px;min-width:480px}
+  th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:11px 14px;border-bottom:1px solid var(--border);background:var(--panel2);white-space:nowrap}
+  td{padding:11px 14px;border-bottom:1px solid var(--border-soft);vertical-align:top;color:#e5e5e5}
+  tr:last-child td{border-bottom:0}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .addr-cell{display:flex;align-items:center;gap:8px}
+  .addr-cell code{flex:1;min-width:0}
+  .copy-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--panel2);color:var(--text);border-radius:8px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;min-height:32px}
+  .copy-btn:hover{border-color:var(--pink-border);color:var(--pink)}
+  .copy-btn.copied{border-color:var(--pink);color:var(--pink);background:var(--pink-soft)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0}
+  .card{border:1px solid var(--border);border-radius:var(--radius);padding:16px;background:var(--panel)}
+  .card h3{margin:0 0 6px;font-size:15px}
+  .card p{margin:0;font-size:13.5px;color:var(--muted)}
+  .card .big{font-size:22px;font-weight:800;letter-spacing:-.02em;color:#fff}
+  .card .pink{color:var(--pink)}
+  details.faq{border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);margin-bottom:10px;overflow:hidden}
+  details.faq summary{cursor:pointer;padding:14px 16px;font-weight:600;font-size:15px;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+  details.faq summary::-webkit-details-marker{display:none}
+  details.faq summary::after{content:"+";color:var(--pink);font-size:20px;font-weight:400;line-height:1}
+  details.faq[open ] summary::after{content:"–"}
+  details.faq .faq-body{padding:0 16px 15px;color:var(--muted);font-size:14.5px}
+  details.faq .faq-body p{margin:0;color:var(--muted)}
+  dl.glossary{margin:0}
+  dl.glossary div{border-bottom:1px solid var(--border-soft);padding:13px 0}
+  dl.glossary dt{font-weight:700;font-size:15px;margin-bottom:2px}
+  dl.glossary dd{margin:0;color:var(--muted);font-size:14.5px}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:10px 16px;font-weight:600;font-size:14px;min-height:42px}
+  .btn.primary{background:var(--pink);color:#000;border:1px solid var(--pink)}
+  .btn.primary:hover{background:var(--pink-strong);text-decoration:none}
+  .btn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--border)}
+  .btn.ghost:hover{border-color:var(--pink-border);color:var(--pink);text-decoration:none}
+
+  /* Prev / next */
+  .pager{display:flex;gap:12px;margin:44px 0 8px}
+  .pager button{flex:1;text-align:left;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);padding:14px 16px;cursor:pointer;font:inherit;min-height:64px}
+  .pager button:hover{border-color:var(--pink-border)}
+  .pager button.next{text-align:right}
+  .pager .pager-label{display:block;font-size:12px;color:var(--muted2);margin-bottom:3px}
+  .pager .pager-title{display:block;font-weight:700;font-size:15px;color:var(--pink)}
+  .pager button:disabled{opacity:.35;cursor:default}
+  .pager button:disabled:hover{border-color:var(--border)}
+  footer{border-top:1px solid var(--border-soft);margin-top:28px;padding:20px 0 34px;font-size:13px;color:var(--muted2);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+
+  /* ---------- Outline ---------- */
+  .outline{position:sticky;top:var(--topbar-h);height:calc(100vh - var(--topbar-h));width:var(--outline-w);flex:0 0 var(--outline-w);overflow-y:auto;padding:40px 18px 40px 6px}
+  .outline-title{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);margin:0 0 10px}
+  .outline a{display:block;color:var(--muted);font-size:13px;padding:4px 0 4px 12px;border-left:2px solid var(--border);line-height:1.45}
+  .outline a:hover{color:var(--text);text-decoration:none}
+  .outline a.active{color:var(--pink);border-left-color:var(--pink)}
+  .outline .empty{font-size:13px;color:var(--muted2)}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:1180px){ .outline{display:none} main{max-width:860px} }
+  @media (max-width:820px){
+    .menu-btn{display:inline-flex}
+    .brand small{display:none}
+    .top-link{display:none}
+    .sidebar{position:fixed;top:var(--topbar-h);left:0;z-index:45;width:min(300px,86vw);height:calc(100dvh - var(--topbar-h));background:#050505;transform:translateX(-105%);visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s;box-shadow:20px 0 50px rgba(0,0,0,.6)}
+    .sidebar.open{transform:none;visibility:visible;transition:transform .22s ease,visibility 0s}
+    .scrim{display:block;position:fixed;inset:var(--topbar-h) 0 0 0;background:rgba(0,0,0,.65);z-index:44;opacity:0;pointer-events:none;transition:opacity .22s ease}
+    .scrim.open{opacity:1;pointer-events:auto}
+    main{padding:26px 18px 12px}
+    .page h1{font-size:28px}
+    .search-wrap{width:auto;flex:1}
+    .pager{flex-direction:column}
+    table{min-width:520px}
+    .contracts-table{min-width:640px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="#" data-nav="welcome"><span class="flower" aria-hidden="true">🌸</span> Sakura Launchpad <small>Docs</small></a>
+  <div class="search-wrap">
+    <span class="mag" aria-hidden="true">⌕</span>
+    <input id="searchInput" type="search" placeholder="Search docs…" aria-label="Search documentation" autocomplete="off" />
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="https://jarrelim24.github.io/sakura-launchpad/" target="_blank" rel="noopener">Open Launchpad ↗</a>
+</header>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Documentation">
+    <div class="nav-group">
+      <p class="nav-group-title">Getting Started</p>
+      <button class="nav-item" data-nav="welcome"><span class="dot"></span>Welcome</button>
+      <button class="nav-item" data-nav="quick-start"><span class="dot"></span>Quick Start</button>
+      <button class="nav-item" data-nav="how-it-works"><span class="dot"></span>How It Works</button>
+    </div>
+    <div class="nav-group">
+      <p class="nav-group-title">Launching &amp; Trading</p>
+      <button class="nav-item" data-nav="launching"><span class="dot"></span>Launching a Token</button>
+      <button class="nav-item" data-nav="bonding-curve"><span class="dot"></span>Bonding Curve &amp; Graduation</button>
+      <button class="nav-item" data-nav="trading"><span class="dot"></span>Trading</button>
+      <button class="nav-item" data-nav="promote"><span class="dot"></span>Promote</button>
+    </div>
+    <div class="nav-group">
+      <p class="nav-group-title">Fees</p>
+      <button class="nav-item" data-nav="fees"><span class="dot"></span>Fees</button>
+      <button class="nav-item" data-nav="fee-destinations"><span class="dot"></span>Fee Destinations</button>
+    </div>
+    <div class="nav-group">
+      <p class="nav-group-title">Reference</p>
+      <button class="nav-item" data-nav="contracts"><span class="dot"></span>Contracts</button>
+      <button class="nav-item" data-nav="faq"><span class="dot"></span>FAQ</button>
+      <button class="nav-item" data-nav="glossary"><span class="dot"></span>Glossary</button>
+    </div>
+    <div class="nav-group">
+      <p class="nav-group-title">Developers</p>
+      <button class="nav-item" data-nav="api-overview"><span class="dot"></span>API Overview</button>
+      <button class="nav-item" data-nav="reading-data"><span class="dot"></span>Reading Data (Lens)</button>
+      <button class="nav-item" data-nav="launching-contract"><span class="dot"></span>Launching via Contract</button>
+      <button class="nav-item" data-nav="trading-contract"><span class="dot"></span>Trading via Contract</button>
+      <button class="nav-item" data-nav="events-indexing"><span class="dot"></span>Events &amp; Indexing</button>
+      <button class="nav-item" data-nav="architecture"><span class="dot"></span>Architecture</button>
+    </div>
+    <div class="sidebar-foot">Sakura Launchpad — Loop Network<br>Last updated December 2026</div>
+  </nav>
+
+  <main id="main">
+
+    <!-- 1. WELCOME -->
+    <article class="page" id="page-welcome" data-title="Welcome" data-search="welcome introduction sakura launchpad loop network token launchpad overview">
+      <h1>Welcome to Sakura Launchpad</h1>
+      <p class="lede">Launch, trade, and grow together on the most friendly Loop Network launchpad.</p>
+      <p>Sakura Launchpad is a token launchpad on <strong>Loop Network</strong>. Anyone can launch a token with a fixed <strong>1,000,000,000 (1B)</strong> supply, trade it on a bonding curve, and when the curve fills, the token graduates automatically to a DEX pool.</p>
+      <div class="cards">
+        <div class="card"><p class="big">1B</p><h3>Fixed supply</h3><p>Every token launches with a fixed supply of 1,000,000,000 (1B).</p></div>
+        <div class="card"><p class="big pink">Curve</p><h3>Bonding curve trading</h3><p>Tokens trade on a bonding curve from launch.</p></div>
+        <div class="card"><p class="big pink">Auto</p><h3>Automatic graduation</h3><p>When the curve fills, the token graduates automatically to a DEX pool.</p></div>
+      </div>
+      <h2 id="welcome-start">Start here</h2>
+      <ul>
+        <li><strong>New to Sakura?</strong> Follow the <a href="#" data-nav="quick-start">Quick Start</a> to connect your wallet and make your first trade.</li>
+        <li><strong>Launching a token?</strong> See <a href="#" data-nav="launching">Launching a Token</a> for launch settings and the launch fee.</li>
+        <li><strong>Checking the numbers?</strong> <a href="#" data-nav="fees">Fees</a> and <a href="#" data-nav="contracts">Contracts</a> cover every fee and address in one place.</li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn primary" href="https://jarrelim24.github.io/sakura-launchpad/" target="_blank" rel="noopener">Open Sakura Launchpad ↗</a>
+        <a class="btn ghost" href="#" data-nav="quick-start">Read the Quick Start →</a>
+      </div>
+    </article>
+
+    <!-- 2. QUICK START -->
+    <article class="page" id="page-quick-start" data-title="Quick Start" data-search="quick start connect wallet chain id 15551 browse launches buy sell launch token explorer">
+      <h1>Quick Start</h1>
+      <p class="lede">From wallet to first trade in a few minutes — all on Loop Network.</p>
+      <h2 id="qs-steps">Steps</h2>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><div><h3>Connect your wallet on Loop Network</h3><p>Add Loop Network to your wallet and switch to chain ID <code>15551</code>, then connect on the Sakura Launchpad site.</p></div></div>
+        <div class="step"><span class="step-num">2</span><div><h3>Browse Launches</h3><p>Open the Launches list to see live tokens trading on their bonding curves, plus tokens that have already graduated.</p></div></div>
+        <div class="step"><span class="step-num">3</span><div><h3>Open a token</h3><p>Pick a token to see its chart, curve progress, recent trades, and holders.</p></div></div>
+        <div class="step"><span class="step-num">4</span><div><h3>Buy or sell on the curve</h3><p>Enter an amount and confirm in your wallet. Trades settle instantly against the bonding curve.</p></div></div>
+        <div class="step"><span class="step-num">5</span><div><h3>Or launch your own token</h3><p>Set a name, ticker, image, and a few options, pay the small launch fee, and your token is live. See <a href="#" data-nav="launching">Launching a Token</a>.</p></div></div>
+      </div>
+      <h2 id="qs-links">Links</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Resource</th><th>URL</th></tr>
+        <tr><td><strong>Live site</strong></td><td><a href="https://jarrelim24.github.io/sakura-launchpad/" target="_blank" rel="noopener">jarrelim24.github.io/sakura-launchpad</a></td></tr>
+        <tr><td><strong>Block explorer</strong></td><td><a href="https://explorer.mainnetloop.com" target="_blank" rel="noopener">explorer.mainnetloop.com</a></td></tr>
+        <tr><td><strong>Network</strong></td><td>Loop Network · Chain ID <code>15551</code></td></tr>
+      </table></div>
+      <div class="callout neutral"><p>Tip: verify every transaction on the explorer. Contract addresses for the whole protocol are listed under <a href="#" data-nav="contracts">Contracts</a>.</p></div>
+    </article>
+
+    <!-- 3. HOW IT WORKS -->
+    <article class="page" id="page-how-it-works" data-title="How It Works" data-search="how it works lifecycle launch bonding curve graduation dex pool transfers locked atomic refund overshoot capped">
+      <h1>How It Works</h1>
+      <p class="lede">Every Sakura token follows the same lifecycle, from launch to open DEX trading.</p>
+      <div class="flow"><span class="node">Launch</span><span class="arrow">→</span><span class="node">Bonding curve trading</span><span class="arrow">→</span><span class="node">Graduation</span><span class="arrow">→</span><span class="node">DEX pool trading</span></div>
+      <h2 id="hiw-launch">1 · Launch</h2>
+      <p>A creator launches a token with a fixed <strong>1B supply</strong>. The full supply is placed on a bonding curve — there is no separate presale or private round.</p>
+      <h2 id="hiw-curve">2 · Bonding curve trading</h2>
+      <p>Traders buy and sell directly against the curve. The price moves with demand: buys push it up, sells bring it down. While a token is on the curve, <strong>transfers of curve tokens are locked until graduation</strong> — trading happens through the curve only.</p>
+      <h2 id="hiw-graduation">3 · Graduation</h2>
+      <p>When the curve fills, the token graduates to a DEX pool. Graduation is <strong>fully automatic and atomic inside the buy that crosses the threshold</strong> — no one needs to call it, and it cannot be front-run as a separate step.</p>
+      <div class="callout"><p><strong>Overshoot protection:</strong> if a buy would overshoot the threshold, it is capped exactly at graduation and the excess is refunded in the same transaction.</p></div>
+      <h2 id="hiw-pool">4 · DEX pool trading</h2>
+      <p>After graduation the token trades in its DEX pool like any other listed token, transfers unlock, and liquidity can be added or removed. See <a href="#" data-nav="trading">Trading</a>.</p>
+    </article>
+
+    <!-- 4. LAUNCHING -->
+    <article class="page" id="page-launching" data-title="Launching a Token" data-search="launching a token create name ticker image description pair asset creator tax fee destination launch fee 0.0005 LOOP supply 1B whitelist">
+      <h1>Launching a Token</h1>
+      <p class="lede">Anyone with a wallet can launch. You choose the identity and the fee settings — the supply and curve are fixed by the protocol.</p>
+      <h2 id="launch-choose">What you choose</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Setting</th><th>Details</th></tr>
+        <tr><td><strong>Name</strong></td><td>Your token's full name.</td></tr>
+        <tr><td><strong>Ticker</strong></td><td>Short trading symbol.</td></tr>
+        <tr><td><strong>Image</strong></td><td>Token logo shown across the launchpad.</td></tr>
+        <tr><td><strong>Description</strong></td><td>A short description of your token.</td></tr>
+        <tr><td><strong>Pair asset</strong></td><td>The asset your curve trades against. Pair assets are whitelisted by the protocol: <strong>LOOP</strong>, <strong>stablecoins</strong>, and <strong>stock-style pair assets</strong>.</td></tr>
+        <tr><td><strong>Creator tax</strong></td><td><strong>0%, 1%, 2%, or 3%</strong> — set once at launch and cannot be changed later. See <a href="#" data-nav="fees">Fees</a>.</td></tr>
+        <tr><td><strong>Fee destination</strong></td><td>Where your creator-side fees go: Fee Wallet, Holder Rewards, or Buyback &amp; Burn. See <a href="#" data-nav="fee-destinations">Fee Destinations</a>.</td></tr>
+      </table></div>
+      <h2 id="launch-costs">Costs &amp; supply</h2>
+      <div class="cards">
+        <div class="card"><p class="big">0.0005 <span class="pink">LOOP</span></p><h3>Launch fee</h3><p>One flat fee to launch, paid at creation.</p></div>
+        <div class="card"><p class="big">1,000,000,000</p><h3>Fixed supply</h3><p>Every token launches with exactly 1B supply. It cannot be increased.</p></div>
+      </div>
+      <div class="callout neutral"><p>Choose your creator tax and fee destination carefully — both are fixed at launch and apply for the token's whole life, in the curve phase and the pool phase.</p></div>
+    </article>
+
+    <!-- 5. BONDING CURVE -->
+    <article class="page" id="page-bonding-curve" data-title="Bonding Curve & Graduation" data-search="bonding curve graduation threshold 75 LOOP 10000 dollars 50K market cap anti-snipe 50% first 5 seconds decaying creator dev exempt">
+      <h1>Bonding Curve &amp; Graduation</h1>
+      <p class="lede">The curve prices every trade until the raise target is hit — then the token graduates.</p>
+      <h2 id="bc-thresholds">Graduation thresholds</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Pair type</th><th>Graduates at</th><th>At graduation</th></tr>
+        <tr><td><strong>LOOP pairs</strong></td><td class="num">75 LOOP raised</td><td>Token moves to a DEX pool</td></tr>
+        <tr><td><strong>Stablecoin / stock pairs</strong></td><td class="num">$10,000 worth raised</td><td>Prints roughly a <strong>$50K market cap</strong></td></tr>
+      </table></div>
+      <p>Graduation itself is automatic and atomic — see <a href="#" data-nav="how-it-works">How It Works</a> for the overshoot and refund rules.</p>
+      <h2 id="bc-antisnipe">Anti-snipe protection</h2>
+      <p>To keep launches fair, the <strong>first 5 seconds</strong> of trading carry an extra anti-snipe fee:</p>
+      <ul>
+        <li>Starts at <strong>50%</strong> the moment trading opens.</li>
+        <li>Decays <strong>linearly to zero</strong> over the 5-second window.</li>
+        <li>The <strong>creator / dev are exempt</strong> from the snipe fee — the normal curve fee still applies to them.</li>
+      </ul>
+      <div class="callout"><p>After the first 5 seconds, only the standard fees apply: the 1% curve fee plus the token's creator tax. See <a href="#" data-nav="fees">Fees</a>.</p></div>
+    </article>
+
+    <!-- 6. FEES -->
+    <article class="page" id="page-fees" data-title="Fees" data-search="fees curve fee 1% split 70 30 creator tax pool fee 0.3% LP 0.10 creator 0.05 protocol 0.15 worked example 100 unit trade">
+      <h1>Fees</h1>
+      <p class="lede">Two fee regimes: the bonding curve phase and the pool phase. The creator tax you set at launch applies in both.</p>
+      <h2 id="fees-curve">Curve phase</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Fee</th><th class="num">Rate</th><th>Split / notes</th></tr>
+        <tr><td><strong>Curve fee</strong></td><td class="num">1% flat</td><td><strong>70% creator</strong> / <strong>30% protocol</strong></td></tr>
+        <tr><td><strong>Creator tax</strong></td><td class="num">0–3%</td><td>Set at launch, added on top of the curve fee</td></tr>
+        <tr><td><strong>Curve total</strong></td><td class="num">1% + tax</td><td>For example, a 1% tax token trades at 2% total on the curve</td></tr>
+      </table></div>
+      <h2 id="fees-pool">Pool phase (after graduation)</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Component</th><th class="num">Rate</th><th>Goes to</th></tr>
+        <tr><td>LP share</td><td class="num">0.10%</td><td>Liquidity providers</td></tr>
+        <tr><td>Creator share</td><td class="num">0.05%</td><td>Token creator (per fee destination)</td></tr>
+        <tr><td>Protocol share</td><td class="num">0.15%</td><td>Protocol</td></tr>
+        <tr><td><strong>Pool fee total</strong></td><td class="num"><strong>0.3%</strong></td><td>Plus the token's creator tax, on top</td></tr>
+      </table></div>
+      <p>Pool fees are <strong>settled in the pool's quote asset</strong>. The creator tax applies in both phases — curve and pool — exactly as set at launch.</p>
+      <h2 id="fees-example">Worked example</h2>
+      <p>A <strong>100-unit</strong> trade on the curve, on a token with a <strong>1% creator tax</strong>:</p>
+      <div class="table-wrap"><table>
+        <tr><th>Component</th><th class="num">Amount</th><th>Breakdown</th></tr>
+        <tr><td>Curve fee (1%)</td><td class="num">1.00</td><td>0.70 to creator · 0.30 to protocol</td></tr>
+        <tr><td>Creator tax (1%)</td><td class="num">1.00</td><td>To the creator side, per fee destination</td></tr>
+        <tr><td><strong>Total fees</strong></td><td class="num"><strong>2.00</strong></td><td>On a 100-unit trade</td></tr>
+      </table></div>
+    </article>
+
+    <!-- 7. FEE DESTINATIONS -->
+    <article class="page" id="page-fee-destinations" data-title="Fee Destinations" data-search="fee destinations fee wallet holder rewards buyback burn pot dead address keeper bots distributions creator receives 0%">
+      <h1>Fee Destinations</h1>
+      <p class="lede">At launch, the creator picks where the creator side of every fee goes. The choice is permanent.</p>
+      <h2 id="fd-options">The three choices</h2>
+      <div class="cards" style="grid-template-columns:1fr">
+        <div class="card"><h3>1 · Fee Wallet</h3><p>The straightforward option: the creator receives everything from the creator side of fees, paid to their fee wallet.</p></div>
+        <div class="card"><h3>2 · Holder Rewards</h3><p>Creator-side fees go to a <strong>pot</strong> that is distributed to the token's holders — holding the token earns a share of its trading fees.</p></div>
+        <div class="card"><h3>3 · Buyback &amp; Burn</h3><p>Creator-side fees are used to <strong>buy back the token and burn it</strong> to the dead address. Total supply stays 1B by design — burned tokens go to the dead address rather than reducing the minted supply figure.</p></div>
+      </div>
+      <h2 id="fd-creator-zero">What the creator gives up</h2>
+      <div class="callout"><p>For <strong>Holder Rewards</strong> and <strong>Buyback &amp; Burn</strong> tokens, the creator receives <strong>0% from every fee stream</strong> — 100% of the creator side goes to the pot.</p></div>
+      <h2 id="fd-keepers">How pots are executed</h2>
+      <p><strong>Keeper bots</strong> execute distributions and buybacks automatically. Funds sit safely in the contract pot until execution — the keeper only triggers the distribution or buyback and pays the gas. Keepers never hold the funds.</p>
+    </article>
+
+    <!-- 8. TRADING -->
+    <article class="page" id="page-trading" data-title="Trading" data-search="trading buy sell curve pool slippage trades holders tabs add remove liquidity sakura swap">
+      <h1>Trading</h1>
+      <p class="lede">Trade on the curve before graduation, and in the DEX pool after — from the same token page.</p>
+      <h2 id="tr-curve">On the curve</h2>
+      <ul>
+        <li><strong>Buy / sell</strong> instantly against the bonding curve at the current curve price.</li>
+        <li><strong>Slippage setting:</strong> set your maximum slippage tolerance before confirming, so a fast-moving price can't execute beyond what you accept.</li>
+        <li><strong>Trades tab:</strong> the token's recent trades.</li>
+        <li><strong>Holders tab:</strong> who holds the token and in what size.</li>
+      </ul>
+      <h2 id="tr-pool">In the pool (after graduation)</h2>
+      <ul>
+        <li>Trading continues in the token's DEX pool at market price.</li>
+        <li><strong>Add / Remove liquidity</strong> controls let you provide liquidity to the pool or withdraw it.</li>
+        <li>Pool fees apply instead of the curve fee — see <a href="#" data-nav="fees">Fees</a>.</li>
+      </ul>
+      <h2 id="tr-swap">Sakura Swap</h2>
+      <p>Pool trading and liquidity run through <strong>Sakura Swap</strong>, the DEX interface for graduated Sakura tokens. If a token has graduated, use Sakura Swap to swap in the pool and manage your liquidity positions.</p>
+      <div class="callout neutral"><p>Remember: while a token is still on the curve, wallet-to-wallet transfers are locked — all trading happens through the curve. Transfers unlock at graduation.</p></div>
+    </article>
+
+    <!-- 9. PROMOTE -->
+    <article class="page" id="page-promote" data-title="Promote" data-search="promote banner ads pricing tiers 25 50 100 dollars 6h 24h 72h LOOP stablecoins homepage">
+      <h1>Promote</h1>
+      <p class="lede">Put your token in front of every visitor with a banner ad on the launchpad home page.</p>
+      <h2 id="pr-tiers">Banner tiers</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Tier</th><th class="num">Price</th><th class="num">Duration</th></tr>
+        <tr><td>Starter banner</td><td class="num">$25</td><td class="num">6 hours</td></tr>
+        <tr><td>Day banner</td><td class="num">$50</td><td class="num">24 hours</td></tr>
+        <tr><td>Feature banner</td><td class="num">$100</td><td class="num">72 hours</td></tr>
+      </table></div>
+      <p>All tiers are <strong>payable in LOOP or stablecoins</strong>. Your banner runs on the Sakura Launchpad home page for the full duration of the tier you choose.</p>
+    </article>
+
+    <!-- 10. CONTRACTS -->
+    <article class="page" id="page-contracts" data-title="Contracts" data-search="contracts addresses factory config fee destinations dex factory router lp fee ledger claim locker banner ads wloop explorer copy">
+      <h1>Contracts</h1>
+      <p class="lede">Sakura Launchpad protocol contracts on Loop Network. Tap any address to verify it on the explorer.</p>
+      <div class="table-wrap"><table class="contracts-table">
+        <tr><th>Contract</th><th>Address</th><th></th></tr>
+        <tr><td><strong>Factory (gen-7)</strong></td><td><div class="addr-cell"><code>0xE4caad609dF38a248eCcF4fFD70b27f092942b26</code></div></td><td><div style="display:flex;gap:6px"><a class="copy-btn" href="https://explorer.mainnetloop.com/address/0xE4caad609dF38a248eCcF4fFD70b27f092942b26" target="_blank" rel="noopener">Explorer ↗</a><button class="copy-btn" data-copy="0xE4caad609dF38a248eCcF4fFD70b27f092942b26">Copy</button></div></td></tr>
+        <tr><td><strong>Config</strong></td><td><div class="addr-cell"><code>0x410707b0AC5A9C78F198c0f1e99cf9fc7FCE7369</code></div></td><td><div style="display:flex;gap:6px"><a class="copy-btn" href="https://explorer.mainnetloop.com/address/0x410707b0AC5A9C78F198c0f1e99cf9fc7FCE7369" target="_blank" rel="noopener">Explorer ↗</a><button class="copy-btn" data-copy="0x410707b0AC5A9C78F198c0f1e99cf9fc7FCE7369">Copy</button></div></td></tr>
+        <tr><td><strong>Fee Destinations</strong></td><td><div class="addr-cell"><code>0x4ac391f23F970364F5f0353cFf43f063E00f6B7e</code></div></td><td><div style="display:flex;gap:6px"><a class="copy-btn" href="https://explorer.mainnetloop.com/address/0x4ac391f23F970364F5f0353cFf43f063E00f6B7e" target="_blank" rel="noopener">Explorer ↗</a><button class="copy-btn" data-copy="0x4ac391f23F970364F5f0353cFf43f063E00f6B7e">Copy</button></div></td></tr>
+        <tr><td><strong>DEX Factory</strong></td><td><div class="addr-cell"><code>0xb9696898Ff377D7dfCbFd9C9270972814173176b</code></div></td><td><div style="display:flex;gap:6px"><a class="copy-btn" href="https://explorer.mainnetloop.com/address/0xb9696898Ff377D7dfCbFd9C9270972814173176b" target="_blank" rel="noopener">Explorer ↗</a><button class="copy-btn" data-copy="0xb9696898Ff377D7dfCbFd9C9270972814173176b">Copy</button></div></td></tr>
+        <tr><td><strong>DEX Router</strong></td><td><div class="addr-cell"><code>0xcB589238585c007e2B71ad104DA622057485b323</code></div></td><td><div style="display:flex;gap:6px"><a class="copy-btn" href="https://explorer.mainnetloop.com/address/0xcB589238585c007e2B71ad104DA622057485b323" target="_blank" rel="noopener">Explorer ↗</a><button class="copy-btn" data-copy="0xcB589238585c007e2B71ad104DA622057485b323">Copy</button></div></td></tr>
+        <tr><td><strong>LP Fee Ledger</strong></td><td><div class="addr-cell"><code>0x70750dA7511287c73e7Fe3D1D7b25104347859ed</code></div></td><td><div style="display:flex;gap:6px"><a class="copy-btn" href="https://explorer.mainnetloop.com/address/0x70750dA7511287c73e7Fe3D1D7b25104347859ed" target="_blank" rel="noopener">Explorer ↗</a><button class="copy-btn" data-copy="0x70750dA7511287c73e7Fe3D1D7b25104347859ed">Copy</button></div></td></tr>
+        <tr><td><strong>Claim Locker</strong></td><td><div class="addr-cell"><code>0x0E7096FCa95e6C4ce6921dF7cb29B841C3d12B10</code></div></td><td><div style="display:flex;gap:6px"><a class="copy-btn" href="https://explorer.mainnetloop.com/address/0x0E7096FCa95e6C4ce6921dF7cb29B841C3d12B10" target="_blank" rel="noopener">Explorer ↗</a><button class="copy-btn" data-copy="0x0E7096FCa95e6C4ce6921dF7cb29B841C3d12B10">Copy</button></div></td></tr>
+        <tr><td><strong>Banner Ads</strong></td><td><div class="addr-cell"><code>0x2Be8AFc752359C8c56cdB64c7Da259791ece17F2</code></div></td><td><div style="display:flex;gap:6px"><a class="copy-btn" href="https://explorer.mainnetloop.com/address/0x2Be8AFc752359C8c56cdB64c7Da259791ece17F2" target="_blank" rel="noopener">Explorer ↗</a><button class="copy-btn" data-copy="0x2Be8AFc752359C8c56cdB64c7Da259791ece17F2">Copy</button></div></td></tr>
+        <tr><td><strong>WLOOP</strong></td><td><div class="addr-cell"><code>0x4Fc02eBf3B31F74ccb1866CAdB98f2ABE9296eE7</code></div></td><td><div style="display:flex;gap:6px"><a class="copy-btn" href="https://explorer.mainnetloop.com/address/0x4Fc02eBf3B31F74ccb1866CAdB98f2ABE9296eE7" target="_blank" rel="noopener">Explorer ↗</a><button class="copy-btn" data-copy="0x4Fc02eBf3B31F74ccb1866CAdB98f2ABE9296eE7">Copy</button></div></td></tr>
+      </table></div>
+      <p>Explorer: <a href="https://explorer.mainnetloop.com" target="_blank" rel="noopener">explorer.mainnetloop.com</a> — every address above links directly to its contract page.</p>
+    </article>
+
+    <!-- 11. FAQ -->
+    <article class="page" id="page-faq" data-title="FAQ" data-search="faq fixed supply who can launch graduation creator change tax holder rewards risk financial advice dyor volatile">
+      <h1>FAQ</h1>
+      <p class="lede">Short answers to the questions every new Sakura user asks.</p>
+      <details class="faq" open><summary>Is the supply fixed?</summary><div class="faq-body"><p>Yes. Every token launches with a fixed supply of 1,000,000,000 (1B). It cannot be increased after launch.</p></div></details>
+      <details class="faq"><summary>Who can launch a token?</summary><div class="faq-body"><p>Anyone with a wallet connected to Loop Network. There is no allowlist or application process — just pay the 0.0005 LOOP launch fee.</p></div></details>
+      <details class="faq"><summary>What happens at graduation?</summary><div class="faq-body"><p>Graduation is automatic and atomic: it happens inside the buy that crosses the threshold. If that buy would overshoot, it is capped exactly at graduation and the excess is refunded in the same transaction. The token then trades in its DEX pool and transfers unlock.</p></div></details>
+      <details class="faq"><summary>Can the creator change the tax later?</summary><div class="faq-body"><p>No. The creator tax (0%, 1%, 2%, or 3%) is set at launch and cannot be changed afterwards.</p></div></details>
+      <details class="faq"><summary>Where do Holder Rewards come from?</summary><div class="faq-body"><p>From creator-side fees. On Holder Rewards tokens, 100% of the creator side of trading fees goes into a pot that is distributed to holders — the creator receives 0%.</p></div></details>
+      <details class="faq"><summary>Is this financial advice?</summary><div class="faq-body"><p>No. Nothing in these docs is financial advice. Tokens are volatile and can lose all value — do your own research (DYOR), and only trade what you can afford to lose.</p></div></details>
+      <div class="callout"><p><strong>Risk note:</strong> Tokens launched on Sakura are volatile. Prices on a bonding curve can move fast in both directions. DYOR, and only trade what you can afford to lose.</p></div>
+    </article>
+
+    <!-- 12. GLOSSARY -->
+    <article class="page" id="page-glossary" data-title="Glossary" data-search="glossary terms definitions bonding curve graduation pair asset creator tax pot LP liquidity provider slippage anti-snipe">
+      <h1>Glossary</h1>
+      <p class="lede">The terms used across these docs, in plain language.</p>
+      <dl class="glossary">
+        <div><dt>Bonding curve</dt><dd>A pricing formula built into the token's contract. Buys and sells happen directly against the curve, and the price moves up or down with demand until graduation.</dd></div>
+        <div><dt>Graduation</dt><dd>The moment a token's curve fills its raise target and the token automatically moves from curve trading to a DEX pool.</dd></div>
+        <div><dt>Pair asset</dt><dd>The asset a token's curve (and later its pool) trades against — for example LOOP, a stablecoin, or a stock-style asset. Pair assets are whitelisted by the protocol.</dd></div>
+        <div><dt>Creator tax</dt><dd>An extra fee of 0%, 1%, 2%, or 3% chosen by the creator at launch. It is added on top of the base fees and applies in both the curve and pool phases. It cannot be changed later.</dd></div>
+        <div><dt>Pot</dt><dd>The contract balance where creator-side fees collect on Holder Rewards and Buyback &amp; Burn tokens, before a keeper triggers a distribution or buyback.</dd></div>
+        <div><dt>LP</dt><dd>Liquidity provider — someone who adds assets to a DEX pool so others can trade against it, earning a share of pool fees.</dd></div>
+        <div><dt>Slippage</dt><dd>The difference between the price you expect and the price your trade actually executes at. Your slippage setting caps how much difference you accept.</dd></div>
+        <div><dt>Anti-snipe</dt><dd>A short launch protection: an extra fee starting at 50% that decays linearly to zero over the first 5 seconds of trading, discouraging bots from sniping the opening price. The creator / dev are exempt.</dd></div>
+      </dl>
+    </article>
+
+    <!-- 13. API OVERVIEW -->
+    <article class="page" id="page-api-overview" data-title="API Overview" data-search="api overview developers no rest api server smart contracts json-rpc permissionless chain id 15551 rpc endpoints batch ethers provider build on top">
+      <h1>API Overview</h1>
+      <p class="lede">There is no server to ask permission from. Sakura's API is its smart contracts.</p>
+      <div class="callout"><p><strong>The key point:</strong> Sakura has <strong>no central REST API server</strong>. The API is the smart contracts themselves, read and written over <strong>Loop Network JSON-RPC</strong>. Anyone can build on top of Sakura <strong>permissionlessly</strong> — no API key, no account, no approval.</p></div>
+      <h2 id="api-network">Network</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Setting</th><th>Value</th></tr>
+        <tr><td><strong>Network</strong></td><td>Loop Network</td></tr>
+        <tr><td><strong>Chain ID</strong></td><td><code>15551</code></td></tr>
+        <tr><td><strong>RPC</strong></td><td><code>https://api.mainnetloop.com</code></td></tr>
+        <tr><td><strong>Alternate RPC</strong></td><td><code>https://explorer.mainnetloop.com/api/eth-rpc</code></td></tr>
+        <tr><td><strong>Explorer</strong></td><td><a href="https://explorer.mainnetloop.com" target="_blank" rel="noopener">explorer.mainnetloop.com</a></td></tr>
+      </table></div>
+      <div class="callout neutral"><p><strong>Batch limit:</strong> the explorer RPC gateway rejects JSON-RPC batches larger than 5 requests. Cap your batches at <strong>4</strong> to stay safely under the limit.</p></div>
+      <h2 id="api-connect">Connect with ethers v6</h2>
+      <div class="codeblock"><div class="code-head"><span>JavaScript · ethers v6</span><button class="copy-btn code-copy" type="button">Copy</button></div><pre><code>import { ethers } from "ethers";
+
+const provider = new ethers.JsonRpcProvider("https://api.mainnetloop.com", 15551);
+
+// Any read is a plain contract call — no API key, no account.
+const block = await provider.getBlockNumber();
+console.log("Loop Network block:", block);</code></pre></div>
+      <h2 id="api-build">What you can build</h2>
+      <ul>
+        <li><strong>Alternative frontends</strong> — your own interface over the same contracts and the same liquidity.</li>
+        <li><strong>Trading bots</strong> — buy and sell on curves and pools directly, with your own slippage and timing rules.</li>
+        <li><strong>Indexers &amp; analytics</strong> — follow launches, trades, and graduations from contract events. See <a href="#" data-nav="events-indexing">Events &amp; Indexing</a>.</li>
+        <li><strong>Portfolio tools</strong> — read any wallet's positions and claimable fees straight from chain state.</li>
+      </ul>
+      <h2 id="api-start">Where to start</h2>
+      <ul>
+        <li><a href="#" data-nav="reading-data">Reading Data (Lens)</a> — fetch the whole launchpad state in a single call.</li>
+        <li><a href="#" data-nav="launching-contract">Launching via Contract</a> — create tokens from your own code.</li>
+        <li><a href="#" data-nav="trading-contract">Trading via Contract</a> — buy, sell, and claim LP fees.</li>
+        <li><a href="#" data-nav="architecture">Architecture</a> — how the curve, reserves, and fee flows work under the hood.</li>
+      </ul>
+    </article>
+
+    <!-- 14. READING DATA (LENS) -->
+    <article class="page" id="page-reading-data" data-title="Reading Data (Lens)" data-search="reading data lens sakuralens getState getClaimable factory reads tokenCount allTokens curveOf creatorOf curve reads spotPrice reserves graduationThreshold snipe fee abi one call no indexer">
+      <h1>Reading Data (Lens)</h1>
+      <p class="lede">One contract, one call, the whole launchpad. SakuraLens batches every read the website needs.</p>
+      <h2 id="lens-contract">The Lens contract</h2>
+      <div class="table-wrap"><table class="contracts-table">
+        <tr><th>Contract</th><th>Address</th><th></th></tr>
+        <tr><td><strong>SakuraLens</strong></td><td><div class="addr-cell"><code>0x2cB804b3a9cefb8Ca9611630231cE18c8F9dBd6b</code></div></td><td><div style="display:flex;gap:6px"><a class="copy-btn" href="https://explorer.mainnetloop.com/address/0x2cB804b3a9cefb8Ca9611630231cE18c8F9dBd6b" target="_blank" rel="noopener">Explorer ↗</a><button class="copy-btn" data-copy="0x2cB804b3a9cefb8Ca9611630231cE18c8F9dBd6b">Copy</button></div></td></tr>
+      </table></div>
+      <h2 id="lens-getstate">getState — everything in one call</h2>
+      <p><code>getState(address[] factories, address config)</code> returns the protocol config <strong>plus every token of every factory you pass in</strong> — names, curves, prices, reserves, and graduation status — in a <strong>single RPC call</strong>. This is exactly what the Sakura website uses to render its pages.</p>
+      <p><code>getClaimable(vault, creator, assets[])</code> returns how much a creator can claim for each asset in the list — use it to show pending fee-wallet balances without scanning events.</p>
+      <div class="codeblock"><div class="code-head"><span>ABI fragment · SakuraLens</span><button class="copy-btn code-copy" type="button">Copy</button></div><pre><code>[
+  "function getState(address[] factories, address config) view returns (tuple)",
+  "function getClaimable(address vault, address creator, address[] assets) view returns (uint256[])"
+]</code></pre></div>
+      <div class="codeblock"><div class="code-head"><span>JavaScript · ethers v6</span><button class="copy-btn code-copy" type="button">Copy</button></div><pre><code>const LENS    = "0x2cB804b3a9cefb8Ca9611630231cE18c8F9dBd6b";
+const FACTORY = "0xE4caad609dF38a248eCcF4fFD70b27f092942b26";
+const CONFIG  = "0x410707b0AC5A9C78F198c0f1e99cf9fc7FCE7369";
+
+const lens = new ethers.Contract(LENS, lensAbi, provider);
+
+// Config + every token of the factory, in ONE call:
+const state = await lens.getState([FACTORY], CONFIG);</code></pre></div>
+      <p>The full Lens ABI is published on the contract's <a href="https://explorer.mainnetloop.com/address/0x2cB804b3a9cefb8Ca9611630231cE18c8F9dBd6b" target="_blank" rel="noopener">explorer page</a>.</p>
+      <h2 id="lens-factory">Factory reads</h2>
+      <ul class="fn-list">
+        <li><code>tokenCount()</code> — how many tokens the factory has launched.</li>
+        <li><code>allTokens(index)</code> — the token address at an index.</li>
+        <li><code>curveOf(token)</code> — a token's bonding curve contract.</li>
+        <li><code>creatorOf(token)</code> — a token's creator address.</li>
+      </ul>
+      <h2 id="lens-curve">Curve reads</h2>
+      <ul class="fn-list">
+        <li><code>spotPrice()</code> — current curve price.</li>
+        <li><code>realPairReserves()</code> — pair asset actually deposited in the curve.</li>
+        <li><code>virtualPairReserves()</code> / <code>virtualTokenReserves()</code> — the virtual reserves that set the starting price. See <a href="#" data-nav="architecture">Architecture</a>.</li>
+        <li><code>graduationThreshold()</code> — the raise target for graduation.</li>
+        <li><code>graduated()</code> / <code>pool()</code> — whether the token graduated, and its DEX pool address.</li>
+        <li><code>pairAsset()</code> — the asset the curve trades against.</li>
+        <li><code>creatorTaxBps()</code> / <code>feeDestination()</code> — the token's creator tax and where its creator-side fees go.</li>
+        <li><code>currentSnipeFeeBps()</code> — the anti-snipe fee in effect right now (decays to 0 in the first 5 seconds).</li>
+      </ul>
+      <div class="codeblock"><div class="code-head"><span>ABI fragment · Factory &amp; Curve reads</span><button class="copy-btn code-copy" type="button">Copy</button></div><pre><code>// Factory
+"function tokenCount() view returns (uint256)"
+"function allTokens(uint256 index) view returns (address)"
+"function curveOf(address token) view returns (address)"
+"function creatorOf(address token) view returns (address)"
+
+// Curve
+"function spotPrice() view returns (uint256)"
+"function realPairReserves() view returns (uint256)"
+"function virtualPairReserves() view returns (uint256)"
+"function virtualTokenReserves() view returns (uint256)"
+"function graduationThreshold() view returns (uint256)"
+"function graduated() view returns (bool)"
+"function pool() view returns (address)"
+"function pairAsset() view returns (address)"
+"function creatorTaxBps() view returns (uint256)"
+"function feeDestination() view returns (uint8)"
+"function currentSnipeFeeBps() view returns (uint256)"</code></pre></div>
+      <div class="callout neutral"><p><strong>No indexer needed for reads:</strong> the site shows <strong>live on-chain data only</strong>. If your app only displays state — prices, reserves, holders' claimable fees — plain JSON-RPC reads through the Lens are enough. You only need log indexing for history and feeds; see <a href="#" data-nav="events-indexing">Events &amp; Indexing</a>.</p></div>
+    </article>
+
+    <!-- 15. LAUNCHING VIA CONTRACT -->
+    <article class="page" id="page-launching-contract" data-title="Launching via Contract" data-search="launching via contract createToken factory payable launch fee opening buy creatorFeeBps steps cap 3% feeDestination enum FeeWallet BuybackVest Holders TokenCreated returns token curve">
+      <h1>Launching via Contract</h1>
+      <p class="lede">Everything the website's launch form does, your code can do with one payable call to the Factory.</p>
+      <h2 id="lc-create">createToken</h2>
+      <div class="codeblock"><div class="code-head"><span>Solidity · Factory 0xE4ca…2b26</span><button class="copy-btn code-copy" type="button">Copy</button></div><pre><code>function createToken(
+  string  name,
+  string  symbol,
+  string  metadataURI,
+  address pairAsset,
+  uint256 creatorFeeBps,
+  uint8   feeDestination,
+  uint256 openingBuy,
+  address rewardAsset
+) payable returns (address token, address curve)</code></pre></div>
+      <ul>
+        <li><strong>Value:</strong> send the <strong>0.0005 LOOP</strong> launch fee as <code>msg.value</code> — plus the opening buy amount on top when the pair asset is native LOOP and you set an <code>openingBuy</code>.</li>
+        <li><strong>Returns</strong> the new <code>(token, curve)</code> pair of addresses.</li>
+        <li><strong>pairAsset</strong> must be a whitelisted pair asset (LOOP, stablecoins, stock-style assets).</li>
+      </ul>
+      <h2 id="lc-tax">Creator tax — whole-percent steps</h2>
+      <p><code>creatorFeeBps</code> only accepts whole-percent steps: <code>0</code>, <code>100</code>, <code>200</code>, or <code>300</code> (0%, 1%, 2%, 3%). The <strong>3% hard cap is enforced on-chain</strong> — a higher value reverts.</p>
+      <h2 id="lc-destination">feeDestination enum</h2>
+      <div class="table-wrap"><table>
+        <tr><th class="num">Value</th><th>Enum</th><th>Meaning</th></tr>
+        <tr><td class="num">0</td><td><code>FeeWallet</code></td><td>Fee Wallet — creator-side fees are paid to the creator. See <a href="#" data-nav="fee-destinations">Fee Destinations</a>.</td></tr>
+        <tr><td class="num">1</td><td><code>BuybackVest</code></td><td>Buyback &amp; Burn — creator-side fees buy back the token and burn it.</td></tr>
+        <tr><td class="num">2</td><td><code>Holders</code></td><td>Holder Rewards — creator-side fees are distributed to holders.</td></tr>
+      </table></div>
+      <h2 id="lc-event">TokenCreated event</h2>
+      <div class="codeblock"><div class="code-head"><span>Solidity · event</span><button class="copy-btn code-copy" type="button">Copy</button></div><pre><code>event TokenCreated(
+  address creator,
+  address token,
+  address curve,
+  address pairAsset,
+  uint256 creatorFeeBps,
+  uint8   feeDestination,
+  address rewardAsset
+);</code></pre></div>
+      <h2 id="lc-example">Example — launch from JavaScript</h2>
+      <div class="codeblock"><div class="code-head"><span>JavaScript · ethers v6</span><button class="copy-btn code-copy" type="button">Copy</button></div><pre><code>const FACTORY = "0xE4caad609dF38a248eCcF4fFD70b27f092942b26";
+
+const factoryAbi = [
+  "function createToken(string name, string symbol, string metadataURI, address pairAsset, uint256 creatorFeeBps, uint8 feeDestination, uint256 openingBuy, address rewardAsset) payable returns (address token, address curve)",
+  "event TokenCreated(address creator, address token, address curve, address pairAsset, uint256 creatorFeeBps, uint8 feeDestination, address rewardAsset)"
+];
+
+const factory = new ethers.Contract(FACTORY, factoryAbi, signer);
+
+const tx = await factory.createToken(
+  "Sakura Cat",          // name
+  "SCAT",                // symbol
+  metadataURI,           // image / description URI
+  pairAsset,             // whitelisted pair asset
+  100,                   // creatorFeeBps: 1%
+  0,                     // feeDestination: 0 = FeeWallet
+  0,                     // openingBuy: none
+  rewardAsset,           // reward asset
+  { value: ethers.parseEther("0.0005") }  // launch fee
+);
+await tx.wait();</code></pre></div>
+      <div class="callout neutral"><p>Like the website form, the creator tax and fee destination are <strong>fixed at launch</strong> and can never be changed afterwards.</p></div>
+    </article>
+
+    <!-- 16. TRADING VIA CONTRACT -->
+    <article class="page" id="page-trading-contract" data-title="Trading via Contract" data-search="trading via contract curve buy buyERC20 sell approve deadline graduation truncated refund BuyRefund Graduate Trade event router swapExactTokensForTokensSupportingFeeOnTransferTokens claimFees claimableFees feeConfigured">
+      <h1>Trading via Contract</h1>
+      <p class="lede">Buy and sell against the curve while it is live — then keep trading in the pool after graduation, all through the same contracts.</p>
+      <h2 id="tc-curve">On the curve</h2>
+      <div class="codeblock"><div class="code-head"><span>Solidity · Curve</span><button class="copy-btn code-copy" type="button">Copy</button></div><pre><code>// LOOP (native) pairs — pay with msg.value
+function buy(uint256 minTokensOut, uint256 deadline) payable
+
+// ERC20 pairs — approve the pair asset to the curve first
+function buyERC20(uint256 amountIn, uint256 minTokensOut, uint256 deadline)
+
+// Selling — both pair types
+function sell(uint256 tokenAmountIn, uint256 minPairOut, uint256 deadline)</code></pre></div>
+      <ul>
+        <li><code>minTokensOut</code> / <code>minPairOut</code> are your slippage protection: the trade reverts instead of filling below them.</li>
+        <li><code>deadline</code> is a unix timestamp — after it, the transaction reverts rather than executing late.</li>
+        <li>For ERC20 pairs, <code>approve</code> the pair asset to the curve contract before calling <code>buyERC20</code>.</li>
+      </ul>
+      <div class="codeblock"><div class="code-head"><span>JavaScript · ethers v6</span><button class="copy-btn code-copy" type="button">Copy</button></div><pre><code>const curveAbi = [
+  "function buy(uint256 minTokensOut, uint256 deadline) payable",
+  "function buyERC20(uint256 amountIn, uint256 minTokensOut, uint256 deadline)",
+  "function sell(uint256 tokenAmountIn, uint256 minPairOut, uint256 deadline)",
+  "event Trade(address trader, bool isBuy, uint256 pairAmount, uint256 tokenAmount, uint256 spotPriceAfter)",
+  "event Graduate(address pool, uint256 tokenAmount, uint256 pairAmount)"
+];
+
+const curve = new ethers.Contract(curveAddress, curveAbi, signer);
+const deadline = Math.floor(Date.now() / 1000) + 300; // 5 minutes
+
+// Buy with 1 LOOP on a native pair:
+const tx = await curve.buy(minTokensOut, deadline, { value: ethers.parseEther("1") });
+await tx.wait();</code></pre></div>
+      <h2 id="tc-cap">The buy cap at graduation</h2>
+      <p>A buy that would cross the graduation threshold does not overshoot: it is <strong>truncated exactly at the threshold</strong>, the <strong>excess is refunded in the same transaction</strong> (a <code>BuyRefund</code> event is emitted), and <strong>graduation happens atomically inside that same buy</strong> (a <code>Graduate(pool, tokenAmount, pairAmount)</code> event). Your bot never needs a separate graduation call — just handle the refund.</p>
+      <h2 id="tc-trade-event">The Trade event</h2>
+      <p>Every fill emits <code>Trade(trader, isBuy, pairAmount, tokenAmount, spotPriceAfter)</code>. It carries everything an indexer needs to rebuild the price chart and trade feed — see <a href="#" data-nav="events-indexing">Events &amp; Indexing</a>.</p>
+      <h2 id="tc-pool">After graduation — the DEX pool</h2>
+      <p>Graduated tokens trade through the <strong>DEX Router</strong> (<code>0xcB589238585c007e2B71ad104DA622057485b323</code>), which is <strong>Uniswap V2 style</strong>. Because Sakura tokens can carry a creator tax, swap with the fee-on-transfer variant:</p>
+      <div class="codeblock"><div class="code-head"><span>Solidity · Router</span><button class="copy-btn code-copy" type="button">Copy</button></div><pre><code>// Use this — not swapExactTokensForTokens — for tax tokens:
+function swapExactTokensForTokensSupportingFeeOnTransferTokens(
+  uint256 amountIn,
+  uint256 amountOutMin,
+  address[] path,
+  address to,
+  uint256 deadline
+)</code></pre></div>
+      <h2 id="tc-lp-fees">Claiming LP fees</h2>
+      <ul class="fn-list">
+        <li><code>pair.claimFees()</code> — pays the accrued fees owed to <code>msg.sender</code>.</li>
+        <li><code>pair.claimableFees(account)</code> — reads how much an account has accrued, without claiming.</li>
+        <li><code>pair.feeConfigured()</code> — must return <code>true</code> for fee accrual and claims to be active on that pair.</li>
+      </ul>
+    </article>
+
+    <!-- 17. EVENTS & INDEXING -->
+    <article class="page" id="page-events-indexing" data-title="Events & Indexing" data-search="events indexing TokenCreated Trade BuyRefund Graduate FeesAccrued logs subscribe factory curve feed indexer backfill getLogs no api key websocket">
+      <h1>Events &amp; Indexing</h1>
+      <p class="lede">Everything that happens on Sakura is an on-chain event. Subscribe to the logs and you have the full data feed — no API key needed.</p>
+      <h2 id="ev-table">The events that matter</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Event</th><th>Emitted by</th><th>What it tells you</th></tr>
+        <tr><td><code>TokenCreated</code></td><td>Factory</td><td>A new token launched — creator, token, curve, pair asset, tax, and fee destination.</td></tr>
+        <tr><td><code>Trade</code></td><td>Curve</td><td>Every buy and sell — trader, direction, pair amount, token amount, and the spot price after the trade.</td></tr>
+        <tr><td><code>BuyRefund</code></td><td>Curve</td><td>A graduation-crossing buy was truncated and the excess refunded in the same transaction.</td></tr>
+        <tr><td><code>Graduate</code></td><td>Curve</td><td>The token graduated — the new pool address and the amounts migrated into it.</td></tr>
+        <tr><td><code>FeesAccrued</code></td><td>Pool pair</td><td>LP fees accrued on a graduated pair, ready to be claimed with <code>claimFees()</code>.</td></tr>
+      </table></div>
+      <h2 id="ev-feed">Building a live feed</h2>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><div><h3>Watch the Factory</h3><p>Subscribe to <code>TokenCreated</code> logs on the Factory to discover every new token and its curve the moment it launches.</p></div></div>
+        <div class="step"><span class="step-num">2</span><div><h3>Follow each curve</h3><p>For every curve you discover, subscribe to its <code>Trade</code>, <code>BuyRefund</code>, and <code>Graduate</code> logs to stream price action in real time.</p></div></div>
+        <div class="step"><span class="step-num">3</span><div><h3>Backfill history</h3><p>For charts and history, page through past logs with <code>getLogs</code> in block ranges. On the explorer RPC gateway, keep JSON-RPC batches at 4 requests or fewer.</p></div></div>
+      </div>
+      <div class="codeblock"><div class="code-head"><span>JavaScript · ethers v6</span><button class="copy-btn code-copy" type="button">Copy</button></div><pre><code>const factory = new ethers.Contract(FACTORY, factoryAbi, provider);
+
+// Discover new launches as they happen:
+factory.on("TokenCreated", (creator, token, curve, pairAsset) =&gt; {
+  console.log("New token:", token, "curve:", curve);
+  watchCurve(curve); // subscribe to its Trade / Graduate events
+});
+
+// Stream one curve's trades:
+function watchCurve(curveAddress) {
+  const curve = new ethers.Contract(curveAddress, curveAbi, provider);
+  curve.on("Trade", (trader, isBuy, pairAmount, tokenAmount, spotPriceAfter) =&gt; {
+    console.log(isBuy ? "BUY " : "SELL", curveAddress, pairAmount.toString());
+  });
+  curve.on("Graduate", (pool) =&gt; console.log("Graduated to pool:", pool));
+}</code></pre></div>
+      <div class="callout"><p><strong>No API key, ever:</strong> event indexing runs entirely over public JSON-RPC against the contracts. The same permissionless access the website uses is available to your indexer.</p></div>
+    </article>
+
+    <!-- 18. ARCHITECTURE -->
+    <article class="page" id="page-architecture" data-title="Architecture" data-search="architecture how it works mechanics virtual reserves real reserves starting price constant product curve liquidity migration LP locked claim locker fee flows diagram keeper bots permissionless executeBuyback distribution anti-snipe decay transfer lock">
+      <h1>How It Works — Architecture</h1>
+      <p class="lede">The deeper mechanics behind the curve: virtual reserves, migration, fee flows, and the keepers that move the pots.</p>
+      <h2 id="arch-reserves">Virtual vs. real reserves</h2>
+      <p>Each curve tracks two kinds of reserves. <strong>Virtual reserves</strong> are imaginary balances baked into the curve at launch — they <strong>set the starting price</strong> and the curve's shape without anyone depositing real funds. <strong>Real reserves</strong> are the pair asset traders actually pay in, and they <strong>fill toward the graduation threshold</strong> with every buy.</p>
+      <p>The curve is <strong>constant-product style</strong>: price is a function of the (virtual + real) reserve ratio, so the <strong>price rises as buys come in</strong> and falls as sells go out — smoothly, with no order book and no counterparty needed.</p>
+      <h2 id="arch-migration">Migration at graduation</h2>
+      <p>When real reserves reach the threshold, the accumulated pair asset and the remaining tokens <strong>migrate into the token's DEX pool</strong> inside the same transaction as the final buy. The resulting <strong>LP position is locked in the Claim Locker</strong> (<code>0x0E7096FCa95e6C4ce6921dF7cb29B841C3d12B10</code>) — launch liquidity cannot be pulled by the creator. From that moment, token transfers unlock and trading continues in the pool.</p>
+      <h2 id="arch-fees">Fee flows</h2>
+      <div class="codeblock"><div class="code-head"><span>Fee flow diagram</span><button class="copy-btn code-copy" type="button">Copy</button></div><pre><code>CURVE TRADE — 1% curve fee (+ creator tax on top)
+  |-- 70% --&gt; creator side --&gt; routed by fee destination:
+  |               Fee Wallet | Holder Rewards pot | Buyback &amp; Burn pot
+  |-- 30% --&gt; protocol
+  +-- creator tax --&gt; creator side (same routing)
+
+POOL TRADE — 0.3% pool fee (+ creator tax on top)
+  |-- 0.10% --&gt; liquidity providers
+  |-- 0.05% --&gt; creator side (same routing)
+  +-- 0.15% --&gt; protocol</code></pre></div>
+      <p>The creator tax a token carries is routed to the same destination as the rest of the creator side, in both phases. See <a href="#" data-nav="fees">Fees</a> for the full tables.</p>
+      <h2 id="arch-keepers">Keeper bots are just triggers</h2>
+      <p>Holder-reward distributions and buyback-and-burns do not execute themselves, so <strong>keeper bots</strong> call them. The important part: <strong>keepers are permissionless triggers, not custodians</strong>. The funds sit in the contract pot the whole time; a keeper only calls the <code>executeBuyback</code> / distribution functions and <strong>pays the gas</strong>. Anyone may call the same functions — a keeper can never redirect or withdraw pot funds.</p>
+      <h2 id="arch-protections">Launch protections</h2>
+      <ul>
+        <li><strong>Anti-snipe decay:</strong> an extra fee starting at 50% decays linearly to zero over the first 5 seconds of trading, so sniping the opening price costs more than it can earn. The creator / dev are exempt. Read it live with <code>currentSnipeFeeBps()</code>.</li>
+        <li><strong>Transfer lock:</strong> while a token is on the curve, wallet-to-wallet transfers are locked — the only way in or out is trading through the curve. The lock lifts at graduation.</li>
+        <li><strong>Atomic graduation:</strong> the threshold-crossing buy is truncated, the excess refunded, and the pool created in one transaction — there is no in-between state to exploit.</li>
+      </ul>
+    </article>
+
+    <!-- Pager -->
+    <nav class="pager" aria-label="Page navigation">
+      <button id="prevBtn"><span class="pager-label">← Previous</span><span class="pager-title" id="prevTitle"></span></button>
+      <button id="nextBtn" class="next"><span class="pager-label">Next →</span><span class="pager-title" id="nextTitle"></span></button>
+    </nav>
+
+    <footer>
+      <span>🌸 Sakura Launchpad — Loop Network</span>
+      <span>Last updated December 2026</span>
+    </footer>
+  </main>
+
+  <aside class="outline" aria-label="On this page">
+    <p class="outline-title">On this page</p>
+    <div id="outlineLinks"></div>
+  </aside>
+</div>
+
+<script>
+(function(){
+  var ORDER = ["welcome","quick-start","how-it-works","launching","bonding-curve","fees","fee-destinations","trading","promote","contracts","faq","glossary","api-overview","reading-data","launching-contract","trading-contract","events-indexing","architecture"];
+  var TITLES = {};
+  ORDER.forEach(function(id){
+    var el = document.getElementById("page-"+id);
+    TITLES[id] = el ? el.getAttribute("data-title") : id;
+  });
+  var current = "welcome";
+
+  var sidebar = document.getElementById("sidebar");
+  var scrim = document.getElementById("scrim");
+  var menuBtn = document.getElementById("menuBtn");
+  var outlineLinks = document.getElementById("outlineLinks");
+  var prevBtn = document.getElementById("prevBtn");
+  var nextBtn = document.getElementById("nextBtn");
+
+  function closeSidebar(){
+    sidebar.classList.remove("open");
+    scrim.classList.remove("open");
+    menuBtn.setAttribute("aria-expanded","false");
+  }
+  function openSidebar(){
+    sidebar.classList.add("open");
+    scrim.classList.add("open");
+    menuBtn.setAttribute("aria-expanded","true");
+  }
+  menuBtn.addEventListener("click", function(){
+    sidebar.classList.contains("open") ? closeSidebar() : openSidebar();
+  });
+  scrim.addEventListener("click", closeSidebar);
+
+  function buildOutline(id){
+    outlineLinks.innerHTML = "";
+    var page = document.getElementById("page-"+id);
+    var heads = page.querySelectorAll("h2");
+    if(!heads.length){
+      outlineLinks.innerHTML = '<span class="empty">No sections</span>';
+      return;
+    }
+    heads.forEach(function(h){
+      var a = document.createElement("a");
+      a.href = "#"+h.id;
+      a.textContent = h.textContent;
+      a.addEventListener("click", function(e){
+        e.preventDefault();
+        h.scrollIntoView({behavior:"smooth", block:"start"});
+        setActiveOutline(a);
+      });
+      outlineLinks.appendChild(a);
+    });
+  }
+  function setActiveOutline(activeA){
+    outlineLinks.querySelectorAll("a").forEach(function(a){ a.classList.toggle("active", a===activeA); });
+  }
+
+  function showPage(id, push){
+    if(ORDER.indexOf(id) === -1) id = "welcome";
+    current = id;
+    ORDER.forEach(function(pid){
+      document.getElementById("page-"+pid).classList.toggle("active", pid===id);
+    });
+    document.querySelectorAll(".nav-item").forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-nav")===id);
+    });
+    var idx = ORDER.indexOf(id);
+    // pager
+    if(idx > 0){
+      prevBtn.disabled = false;
+      document.getElementById("prevTitle").textContent = TITLES[ORDER[idx-1]];
+      prevBtn.onclick = function(){ showPage(ORDER[idx-1], true); };
+    } else {
+      prevBtn.disabled = true;
+      document.getElementById("prevTitle").textContent = "—";
+      prevBtn.onclick = null;
+    }
+    if(idx < ORDER.length-1){
+      nextBtn.disabled = false;
+      document.getElementById("nextTitle").textContent = TITLES[ORDER[idx+1]];
+      nextBtn.onclick = function(){ showPage(ORDER[idx+1], true); };
+    } else {
+      nextBtn.disabled = true;
+      document.getElementById("nextTitle").textContent = "—";
+      nextBtn.onclick = null;
+    }
+    buildOutline(id);
+    closeSidebar();
+    window.scrollTo({top:0, behavior:"instant" in window ? "instant" : "auto"});
+    document.title = TITLES[id] + " — Sakura Launchpad Docs";
+    if(push){
+      try{ history.replaceState(null,"","#"+id); }catch(e){}
+    }
+  }
+
+  // Nav clicks (sidebar, brand, in-content links)
+  document.querySelectorAll("[data-nav]").forEach(function(el){
+    el.addEventListener("click", function(e){
+      e.preventDefault();
+      showPage(el.getAttribute("data-nav"), true);
+    });
+  });
+
+  // Outline scroll spy
+  var spyTick = false;
+  window.addEventListener("scroll", function(){
+    if(spyTick) return; spyTick = true;
+    requestAnimationFrame(function(){
+      spyTick = false;
+      var page = document.getElementById("page-"+current);
+      if(!page) return;
+      var heads = page.querySelectorAll("h2");
+      var currentH = null;
+      heads.forEach(function(h){ if(h.getBoundingClientRect().top <= 110) currentH = h; });
+      if(currentH){
+        outlineLinks.querySelectorAll("a").forEach(function(a){
+          a.classList.toggle("active", a.getAttribute("href") === "#"+currentH.id);
+        });
+      }
+    });
+  }, {passive:true});
+
+  // Copy buttons
+  document.querySelectorAll("[data-copy]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var text = btn.getAttribute("data-copy");
+      function done(){
+        var old = btn.textContent;
+        btn.textContent = "Copied ✓";
+        btn.classList.add("copied");
+        setTimeout(function(){ btn.textContent = old; btn.classList.remove("copied"); }, 1600);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+      } else { fallback(); }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand("copy"); }catch(e){}
+        document.body.removeChild(ta); done();
+      }
+    });
+  });
+
+  // Code block copy buttons — copy the block's code text
+  document.querySelectorAll(".code-copy").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var block = btn.closest(".codeblock");
+      var codeEl = block ? block.querySelector("pre code") : null;
+      if(!codeEl) return;
+      var text = codeEl.textContent.replace(/\n$/, "");
+      function done(){
+        var old = btn.textContent;
+        btn.textContent = "Copied ✓";
+        btn.classList.add("copied");
+        setTimeout(function(){ btn.textContent = old; btn.classList.remove("copied"); }, 1600);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+      } else { fallback(); }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand("copy"); }catch(e){}
+        document.body.removeChild(ta); done();
+      }
+    });
+  });
+
+  // Search
+  var input = document.getElementById("searchInput");
+  var results = document.getElementById("searchResults");
+  var PAGES = ORDER.map(function(id){
+    var el = document.getElementById("page-"+id);
+    return { id:id, title:TITLES[id], hay:(TITLES[id]+" "+(el.getAttribute("data-search")||"")+" "+el.textContent).toLowerCase(), text: el.textContent.replace(/\s+/g," ").trim() };
+  });
+  function renderSearch(q){
+    q = q.trim().toLowerCase();
+    if(!q){ results.classList.remove("open"); results.innerHTML=""; return; }
+    var terms = q.split(/\s+/);
+    var hits = PAGES.filter(function(p){
+      return terms.every(function(t){ return p.hay.indexOf(t) !== -1; });
+    });
+    if(!hits.length){
+      results.innerHTML = '<div class="sr-empty">No results for “'+q.replace(/</g,"&lt;")+'”</div>';
+      results.classList.add("open");
+      return;
+    }
+    results.innerHTML = "";
+    hits.slice(0,8).forEach(function(p, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      if(i===0) b.classList.add("active");
+      var idx = p.text.toLowerCase().indexOf(terms[0]);
+      var snip = idx > -1 ? "…"+p.text.slice(Math.max(0,idx-30), idx+70)+"…" : p.text.slice(0,100)+"…";
+      b.innerHTML = '<span class="sr-title"></span><span class="sr-snip"></span>';
+      b.querySelector(".sr-title").textContent = p.title;
+      b.querySelector(".sr-snip").textContent = snip;
+      b.addEventListener("click", function(){
+        showPage(p.id, true);
+        results.classList.remove("open");
+        input.value = "";
+      });
+      results.appendChild(b);
+    });
+    results.classList.add("open");
+  }
+  input.addEventListener("input", function(){ renderSearch(input.value); });
+  input.addEventListener("focus", function(){ if(input.value) renderSearch(input.value); });
+  input.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){
+      var first = results.querySelector("button");
+      if(first) first.click();
+    }
+    if(e.key === "Escape"){ results.classList.remove("open"); input.blur(); }
+  });
+  document.addEventListener("click", function(e){
+    if(!e.target.closest(".search-wrap")) results.classList.remove("open");
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "/" && document.activeElement !== input && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
+      e.preventDefault(); input.focus();
+    }
+    if(e.key === "Escape") closeSidebar();
+  });
+
+  // Init from hash
+  var start = (location.hash || "").replace("#","");
+  showPage(ORDER.indexOf(start) !== -1 ? start : "welcome", false);
+})();
+</script>
+</body>
+</html>
