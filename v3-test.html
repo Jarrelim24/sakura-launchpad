@@ -10,22 +10,28 @@ h1{font-size:22px;margin:8px 0 2px}.sub{color:#9a9a9a;font-size:13px}
 .badge{display:inline-block;background:#facc15;color:#000;font-weight:800;font-size:11px;padding:2px 8px;border-radius:999px;vertical-align:middle}
 .card{background:#111;border:1px solid #262626;border-radius:16px;padding:16px;margin-top:14px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.price{font-size:28px;font-weight:800}.muted{color:#9a9a9a;font-size:13px}
+.price{font-size:24px;font-weight:800}.muted{color:#9a9a9a;font-size:13px}
 button{width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
 .green{background:#2ee66b;color:#000}.pink{background:#F472A0;color:#000}.ghost{background:#1c1c1c;color:#fff;border:1px solid #333}
 button:disabled{opacity:.45}
-input{width:100%;background:#000;border:1px solid #333;color:#fff;border-radius:12px;padding:14px;font-size:18px;margin-top:8px}
+input,select{width:100%;background:#000;border:1px solid #333;color:#fff;border-radius:12px;padding:14px;font-size:18px;margin-top:8px}
+select{font-size:16px;font-weight:700}
 label{font-size:13px;color:#9a9a9a;display:block;margin-top:12px}
 #status{white-space:pre-wrap;font-size:13px;color:#facc15;margin-top:12px;word-break:break-all}
 a{color:#F472A0}.addr{font-size:11px;color:#9a9a9a;word-break:break-all}
 .tabs{display:flex;gap:8px;margin-top:14px}.tabs button{margin:0;background:#1c1c1c;color:#9a9a9a}
 .tabs button.on{background:#fff;color:#000}
+.pairrow{display:flex;gap:8px}.pairrow>div{flex:1}
 </style></head><body><div class="wrap">
 <h1>🌸 Sakura V3 <span class="badge">TEST</span></h1>
-<div class="sub">Pool contoh tNVDAx / tUSDC · fee 0,3% · Loop Network · token test, bukan uang asli</div>
+<div class="sub">Pool V3 fee 0,3% · Loop Network · token test, bukan uang asli</div>
 
 <div class="card">
- <div class="row"><span class="muted">Harga pool (live)</span><span class="muted" id="tick">tick —</span></div>
+ <div class="pairrow">
+  <div><label>Kamu bayar</label><select id="selIn"></select></div>
+  <div><label>Kamu terima</label><select id="selOut"></select></div>
+ </div>
+ <div class="row" style="margin-top:14px"><span class="muted">Harga pool (live)</span><span class="muted" id="tick">tick —</span></div>
  <div class="price" id="price">memuat…</div>
  <div class="muted" id="reserves">likuiditas pool: —</div>
  <div class="muted" id="balances"></div>
@@ -40,18 +46,18 @@ a{color:#F472A0}.addr{font-size:11px;color:#9a9a9a;word-break:break-all}
 </div>
 
 <div class="card" id="paneSwap">
- <label id="inLabel">Kamu bayar (tUSDC)</label>
+ <label id="inLabel">Jumlah bayar</label>
  <input id="amtIn" inputmode="decimal" placeholder="0.0" value="10">
  <button class="ghost" id="flipBtn">⇅ Tukar arah</button>
- <label id="outLabel">Kamu terima ≈ (tNVDAx)</label>
+ <label id="outLabel">Kamu terima ≈</label>
  <input id="amtOut" disabled placeholder="0.0">
- <div class="muted">Estimasi dari cadangan pool, fee 0,3%, slippage maks 1%. Approve hanya sekali.</div>
+ <div class="muted" id="routeNote">Estimasi dari cadangan pool, fee 0,3%, slippage maks 1%. Approve hanya sekali.</div>
  <button class="green" id="swapBtn" disabled>Swap</button>
 </div>
 
 <div class="card" id="paneLiq" style="display:none">
  <div class="muted" id="posInfo">Posisi full-range kamu: —</div>
- <label>Tambah likuiditas (jumlah tUSDC, tNVDAx menyesuaikan harga)</label>
+ <label id="liqLabel">Tambah likuiditas (jumlah token bayar, sisi lain menyesuaikan harga)</label>
  <input id="liqAmt" inputmode="decimal" placeholder="0.0" value="100">
  <button class="green" id="addBtn" disabled>Tambah Likuiditas</button>
  <label>Tarik likuiditas (%)</label>
@@ -69,53 +75,107 @@ const CFG={chainId:15551,chainHex:'0x3cbf',rpc:'https://api.mainnetloop.com',
  factory:'0x16eDE7C8779a2127AeaC768E4890E6213faC1f2f',
  router:'0x814c9Fc75298A98879AE1308587665e8DFe04E0f',
  pm:'0xCE92b80a9E297e9883B8954844148548dB298969',
- pool:'0x82872F9aE82d1C5c72ef4ad57378E3367c085fa8',
- tNVDA:'0x708f33172a59e9d07838189384dE056950E44dB1', // token0, 18dp
- tUSDC:'0x7cd5a641d7325bf81566D24F3D6184df40b9bE8b', // token1, 6dp
  fee:3000,lo:-887220,hi:887220,wcProject:'839b7692d12e0df554c66bfae22a9346'};
+// symbol: [address, decimals, isStable]
+const TOKENS={
+ tUSDC:['0x7cd5a641d7325bf81566D24F3D6184df40b9bE8b',6,1],
+ tUSDT:['0x60725bcC7226d4B67Ad6b851BbcF8bC3BB322D0d',6,1],
+ tAAPLx:['0x8A5C8aC2336b486b4714bA03512b9eBe77113BE1',18,0],
+ tNVDAx:['0x708f33172a59e9d07838189384dE056950E44dB1',18,0],
+ tTSLAx:['0x244b219Cc00Cb3083019B11f23338c27b7e4fB98',18,0],
+ tGOOGLx:['0xd500Cb302e447221CdABa97c7Bc6D779C7E748bE',18,0],
+ tAMZNx:['0x7d72C178a19CcfBd96035b3a75dBc518Bdaf128a',18,0],
+ tMSFTx:['0x50119A956ab7E529B87fD02407230997EAd6BC2d',18,0],
+ tMETAx:['0xf233AB9972bdA8A83e6349A514D0B13a59f2E194',18,0],
+ tGMEx:['0xA6b8E5ef6078aeB53F2C2559f7bA1cE816293E1B',18,0],
+ tCOINx:['0xEC1197228CBC1D0aafAc4b6A8Ae868aDf615ba22',18,0],
+ tMSTRx:['0x19323Aa7CD77C77629146dE7D670D009D16AAF1b',18,0],
+ tPLTRx:['0xaDC20cb6Dc0692184269FF82E37e5ebaCD04a986',18,0],
+ tSPYx:['0x30F09e04975f0bC5fbc33728d097deEC418dE9e7',18,0]};
 const ERC20=['function balanceOf(address) view returns(uint256)','function allowance(address,address) view returns(uint256)','function approve(address,uint256) returns(bool)'];
+const FACTORY=['function getPool(address,address,uint24) view returns(address)'];
 const POOL=['function slot0() view returns(uint160,int24,bool)','function liquidity() view returns(uint128)','function getPosition(address,int24,int24) view returns(uint128,uint256,uint256,uint128,uint128)','function approveOperator(address,bool)','function operatorApproved(address,address) view returns(bool)'];
 const ROUTER=['function exactInputSingle(tuple(address tokenIn,address tokenOut,uint24 fee,address recipient,uint256 amountIn,uint256 amountOutMinimum,uint160 sqrtPriceLimitX96,uint256 deadline)) returns(uint256)'];
 const PM=['function mint(tuple(address token0,address token1,uint24 fee,int24 tickLower,int24 tickUpper,uint128 liquidity,uint256 amount0Max,uint256 amount1Max,address recipient,uint256 deadline)) returns(uint256,uint256)',
 'function burn(address,address,uint24,int24,int24,uint128,uint256) returns(uint256,uint256)',
 'function collect(address,address,uint24,address,int24,int24,uint128,uint128,uint256) returns(uint128,uint128)'];
 const read=new ethers.JsonRpcProvider(CFG.rpc);
-let signer=null,account=null,dirUSDCin=true,sqrtP=0,resN=0,resU=0,myL=0n;
 const $=id=>document.getElementById(id);
 const say=m=>{$('status').textContent=m};
-$('addrs').innerHTML=['Factory '+CFG.factory,'Router '+CFG.router,'PositionManager '+CFG.pm,'Pool '+CFG.pool]
- .map(a=>a.replace(/(0x[0-9a-fA-F]{40})/,'<a target="_blank" href="https://explorer.mainnetloop.com/address/$1">$1</a>')).join('<br>');
+let signer=null,account=null,poolAddr=null,sqrtP=0,resIn=0,resOut=0,myL=0n,poolCache={};
+const symIn=()=>$('selIn').value, symOut=()=>$('selOut').value;
+const T=s=>({sym:s,addr:TOKENS[s][0],dec:TOKENS[s][1],stable:!!TOKENS[s][2]});
+const direct=()=>T(symIn()).stable||T(symOut()).stable;
+const sorted=()=>[T(symIn()),T(symOut())].sort((a,b)=>a.addr.toLowerCase()<b.addr.toLowerCase()?-1:1);
+const fmt=(n,d=6)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
 
+for(const id of ['selIn','selOut']) for(const s of Object.keys(TOKENS)){
+ const o=document.createElement('option');o.value=s;o.textContent=s;$(id).appendChild(o);}
+$('selIn').value='tUSDC'; $('selOut').value='tNVDAx';
+
+function labels(){
+ $('inLabel').textContent='Jumlah bayar ('+symIn()+')';
+ $('outLabel').textContent='Kamu terima ≈ ('+symOut()+')';
+ $('liqLabel').textContent='Tambah likuiditas (jumlah '+symIn()+', '+symOut()+' menyesuaikan harga)';
+ $('routeNote').textContent=direct()
+  ? 'Pool langsung '+symIn()+'/'+symOut()+' · fee 0,3% · slippage maks 1% · approve hanya sekali.'
+  : 'Tidak ada pool langsung '+symIn()+'/'+symOut()+'. Swap dulu ke tUSDC atau tUSDT, lalu ke '+symOut()+'.';
+}
+async function findPool(){
+ const a=T(symIn()),b=T(symOut());
+ if(a.sym===b.sym||!direct()){poolAddr=null;return null}
+ const key=[a.addr,b.addr].sort().join('-');
+ if(poolCache[key]){poolAddr=poolCache[key];return poolAddr}
+ const f=new ethers.Contract(CFG.factory,FACTORY,read);
+ const p=await f.getPool(a.addr,b.addr,CFG.fee);
+ poolAddr=(p&&p!==ethers.ZeroAddress)?p:null;
+ if(poolAddr)poolCache[key]=poolAddr;
+ return poolAddr;
+}
+function renderAddrs(){
+ const lines=['Factory '+CFG.factory,'Router '+CFG.router,'PositionManager '+CFG.pm];
+ if(poolAddr)lines.push('Pool '+symIn()+'/'+symOut()+' '+poolAddr);
+ $('addrs').innerHTML=lines.map(a=>a.replace(/(0x[0-9a-fA-F]{40})/,'<a target="_blank" href="https://explorer.mainnetloop.com/address/$1">$1</a>')).join('<br>');
+}
 async function refresh(){
+ labels();
  try{
-  const pool=new ethers.Contract(CFG.pool,POOL,read);
-  const nvda=new ethers.Contract(CFG.tNVDA,ERC20,read),usdc=new ethers.Contract(CFG.tUSDC,ERC20,read);
-  const [s0,liq,bN,bU]=await Promise.all([pool.slot0(),pool.liquidity(),nvda.balanceOf(CFG.pool),usdc.balanceOf(CFG.pool)]);
-  sqrtP=Number(s0[0])/2**96; resN=Number(ethers.formatEther(bN)); resU=Number(ethers.formatUnits(bU,6));
-  const price=sqrtP*sqrtP*1e12;
-  $('price').textContent='1 tNVDAx ≈ $'+price.toFixed(2);
+  if(symIn()===symOut()){$('price').textContent='Pilih dua coin berbeda';$('reserves').textContent='';renderAddrs();return}
+  if(!direct()){$('price').textContent='Tidak ada pool langsung';$('tick').textContent='';
+   $('reserves').textContent='Lewat tUSDC/tUSDT dulu ya.';$('amtOut').value='';renderAddrs();return}
+  const p=await findPool(); renderAddrs();
+  if(!p){$('price').textContent='Pool belum ada';$('tick').textContent='';
+   $('reserves').textContent='Pool '+symIn()+'/'+symOut()+' belum dibuat.';$('amtOut').value='';return}
+  const a=T(symIn()),b=T(symOut());
+  const pool=new ethers.Contract(p,POOL,read);
+  const ca=new ethers.Contract(a.addr,ERC20,read),cb=new ethers.Contract(b.addr,ERC20,read);
+  const [s0,liq,bA,bB]=await Promise.all([pool.slot0(),pool.liquidity(),ca.balanceOf(p),cb.balanceOf(p)]);
+  sqrtP=Number(s0[0])/2**96;
+  resIn=Number(ethers.formatUnits(bA,a.dec)); resOut=Number(ethers.formatUnits(bB,b.dec));
+  $('price').textContent='1 '+a.sym+' ≈ '+fmt(resIn?resOut/resIn:0)+' '+b.sym;
   $('tick').textContent='tick '+s0[1].toString();
-  $('reserves').textContent='Pool: '+resN.toFixed(4)+' tNVDAx + '+resU.toFixed(2)+' tUSDC · L '+liq.toString();
+  $('reserves').textContent='Pool: '+fmt(resIn,4)+' '+a.sym+' + '+fmt(resOut,4)+' '+b.sym+' · L '+liq.toString();
   if(account){
-   const [mN,mU,pos]=await Promise.all([nvda.balanceOf(account),usdc.balanceOf(account),pool.getPosition(account,CFG.lo,CFG.hi)]);
-   myL=pos[0];
-   $('balances').textContent='Saldo kamu: '+Number(ethers.formatEther(mN)).toFixed(4)+' tNVDAx · '+Number(ethers.formatUnits(mU,6)).toFixed(2)+' tUSDC';
-   $('posInfo').textContent='Posisi full-range kamu: L '+myL.toString()+' · fee belum diambil: '+ethers.formatEther(pos[3])+' tNVDAx + '+ethers.formatUnits(pos[4],6)+' tUSDC';
+   const [mA,mB,pos]=await Promise.all([ca.balanceOf(account),cb.balanceOf(account),pool.getPosition(account,CFG.lo,CFG.hi)]);
+   myL=pos[0]; const [t0,t1]=sorted();
+   $('balances').textContent='Saldo kamu: '+fmt(Number(ethers.formatUnits(mA,a.dec)),4)+' '+a.sym+' · '+fmt(Number(ethers.formatUnits(mB,b.dec)),4)+' '+b.sym;
+   $('posInfo').textContent='Posisi full-range '+a.sym+'/'+b.sym+': L '+myL.toString()+' · fee belum diambil: '
+     +fmt(Number(ethers.formatUnits(pos[3],t0.dec)))+' '+t0.sym+' + '+fmt(Number(ethers.formatUnits(pos[4],t1.dec)))+' '+t1.sym;
   }
   quote();
  }catch(e){ $('price').textContent='RPC lambat, mencoba lagi…'; }
 }
 function quote(){
  const amt=parseFloat($('amtIn').value)||0;
- if(!amt||!resU||!resN){$('amtOut').value='';return 0}
+ if(!amt||!resIn||!resOut||!direct()){$('amtOut').value='';return 0}
  const inAfter=amt*0.997;
- const out=dirUSDCin? resN*inAfter/(resU+inAfter) : resU*inAfter/(resN+inAfter);
- $('amtOut').value=out.toFixed(dirUSDCin?6:2); return out;
+ const out=resOut*inAfter/(resIn+inAfter);
+ $('amtOut').value=out.toFixed(6); return out;
 }
 $('amtIn').oninput=quote;
-$('flipBtn').onclick=()=>{dirUSDCin=!dirUSDCin;
- $('inLabel').textContent='Kamu bayar ('+(dirUSDCin?'tUSDC':'tNVDAx')+')';
- $('outLabel').textContent='Kamu terima ≈ ('+(dirUSDCin?'tNVDAx':'tUSDC')+')';quote();};
+$('selIn').onchange=()=>{resIn=resOut=0;refresh()};
+$('selOut').onchange=()=>{resIn=resOut=0;refresh()};
+$('flipBtn').onclick=()=>{const a=symIn();$('selIn').value=symOut();$('selOut').value=a;resIn=resOut=0;refresh()};
 $('tabSwap').onclick=()=>{$('paneSwap').style.display='';$('paneLiq').style.display='none';$('tabSwap').className='on';$('tabLiq').className=''};
 $('tabLiq').onclick=()=>{$('paneSwap').style.display='none';$('paneLiq').style.display='';$('tabLiq').className='on';$('tabSwap').className=''};
 
@@ -154,48 +214,64 @@ async function approveOnce(token,spender,need){
 const deadline=()=>Math.floor(Date.now()/1000)+1200;
 async function run(label,fn){try{say(label+'…');const tx=await fn();say(label+' terkirim: '+tx.hash);await tx.wait();say(label+' berhasil ✓');refresh()}
  catch(e){say(label+' gagal: '+(e.shortMessage||e.reason||e.message))}}
+function needPool(){
+ if(symIn()===symOut())throw new Error('pilih dua coin berbeda');
+ if(!direct())throw new Error('tidak ada pool langsung, lewat tUSDC/tUSDT dulu');
+ if(!poolAddr)throw new Error('pool belum ada / harga belum termuat');
+}
 
 $('swapBtn').onclick=()=>run('Swap',async()=>{
+ needPool();
  const amt=parseFloat($('amtIn').value); if(!amt) throw new Error('isi jumlah dulu');
  const out=quote(); if(!out) throw new Error('harga belum termuat');
- const tokenIn=dirUSDCin?CFG.tUSDC:CFG.tNVDA, tokenOut=dirUSDCin?CFG.tNVDA:CFG.tUSDC;
- const amountIn=dirUSDCin?ethers.parseUnits(String(amt),6):ethers.parseEther(String(amt));
- const minOut=dirUSDCin?ethers.parseEther(String(out*0.99)):ethers.parseUnits(String(out*0.99),6);
- await approveOnce(tokenIn,CFG.router,amountIn);
+ const a=T(symIn()),b=T(symOut());
+ const amountIn=ethers.parseUnits(String(amt),a.dec);
+ const minOut=ethers.parseUnits((out*0.99).toFixed(b.dec),b.dec);
+ await approveOnce(a.addr,CFG.router,amountIn);
  const router=new ethers.Contract(CFG.router,ROUTER,signer);
- return router.exactInputSingle([tokenIn,tokenOut,CFG.fee,account,amountIn,minOut,0,deadline()]);
+ return router.exactInputSingle([a.addr,b.addr,CFG.fee,account,amountIn,minOut,0,deadline()]);
 });
 $('addBtn').onclick=()=>run('Tambah likuiditas',async()=>{
- const usd=parseFloat($('liqAmt').value); if(!usd||!sqrtP) throw new Error('isi jumlah / tunggu harga');
- const price=sqrtP*sqrtP*1e12, nvdaNeed=usd/price;
- const L=BigInt(Math.floor(usd*1e6/sqrtP));
- await approveOnce(CFG.tUSDC,CFG.pm,ethers.parseUnits(String(usd*1.05),6));
- await approveOnce(CFG.tNVDA,CFG.pm,ethers.parseEther(String(nvdaNeed*1.05)));
+ needPool();
+ const amt=parseFloat($('liqAmt').value); if(!amt||!sqrtP||!resIn) throw new Error('isi jumlah / tunggu harga');
+ const a=T(symIn()),b=T(symOut()),[t0,t1]=sorted();
+ const otherNeed=amt*resOut/resIn;
+ const amtOf=t=>t.sym===a.sym?amt:otherNeed;
+ // full-range: amount0raw = L/sqrtP, amount1raw = L*sqrtP
+ const L=t0.sym===a.sym
+   ? BigInt(Math.floor(amt*10**t0.dec*sqrtP))
+   : BigInt(Math.floor(amt*10**t1.dec/sqrtP));
+ const maxOf=t=>ethers.parseUnits((amtOf(t)*1.05).toFixed(t.dec),t.dec);
+ await approveOnce(t0.addr,CFG.pm,maxOf(t0));
+ await approveOnce(t1.addr,CFG.pm,maxOf(t1));
  const pm=new ethers.Contract(CFG.pm,PM,signer);
- return pm.mint([CFG.tNVDA,CFG.tUSDC,CFG.fee,CFG.lo,CFG.hi,L,
-   ethers.parseEther(String(nvdaNeed*1.05)),ethers.parseUnits(String(usd*1.05),6),account,deadline()]);
+ return pm.mint([t0.addr,t1.addr,CFG.fee,CFG.lo,CFG.hi,L,maxOf(t0),maxOf(t1),account,deadline()]);
 });
 async function ensureOperator(){
- const pool=new ethers.Contract(CFG.pool,POOL,signer);
+ const pool=new ethers.Contract(poolAddr,POOL,signer);
  if(!(await pool.operatorApproved(account,CFG.pm))){
   say('Izin operator sekali…'); const tx=await pool.approveOperator(CFG.pm,true); await tx.wait();
  }
 }
 $('rmBtn').onclick=()=>run('Tarik likuiditas',async()=>{
- if(myL===0n) throw new Error('tidak ada posisi');
+ needPool();
+ if(myL===0n) throw new Error('tidak ada posisi di pool ini');
  const pct=Math.min(100,Math.max(1,parseFloat($('rmPct').value)||100));
  await ensureOperator();
+ const [t0,t1]=sorted();
  const pm=new ethers.Contract(CFG.pm,PM,signer);
  const burnL=myL*BigInt(Math.floor(pct))/100n;
- let tx=await pm.burn(CFG.tNVDA,CFG.tUSDC,CFG.fee,CFG.lo,CFG.hi,burnL,deadline()); await tx.wait();
+ let tx=await pm.burn(t0.addr,t1.addr,CFG.fee,CFG.lo,CFG.hi,burnL,deadline()); await tx.wait();
  const MAX=2n**128n-1n;
- return pm.collect(CFG.tNVDA,CFG.tUSDC,CFG.fee,account,CFG.lo,CFG.hi,MAX,MAX,deadline());
+ return pm.collect(t0.addr,t1.addr,CFG.fee,account,CFG.lo,CFG.hi,MAX,MAX,deadline());
 });
 $('claimBtn').onclick=()=>run('Claim fee',async()=>{
+ needPool();
  await ensureOperator();
+ const [t0,t1]=sorted();
  const pm=new ethers.Contract(CFG.pm,PM,signer);
  const MAX=2n**128n-1n;
- return pm.collect(CFG.tNVDA,CFG.tUSDC,CFG.fee,account,CFG.lo,CFG.hi,MAX,MAX,deadline());
+ return pm.collect(t0.addr,t1.addr,CFG.fee,account,CFG.lo,CFG.hi,MAX,MAX,deadline());
 });
 refresh(); setInterval(refresh,15000);
 </script></body></html>
