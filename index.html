@@ -843,14 +843,52 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:20px 0 22px;colo
 .pf-wo-item{display:flex;align-items:center;width:100%;min-height:44px;padding:10px 12px;border:0;background:none;border-radius:9px;color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;text-align:left;text-decoration:none;font-family:inherit;box-sizing:border-box}
 .pf-wo-item:hover{background:var(--surface2)}
 .pf-disconnect{color:var(--red)}
-/* Settings layer controls */
-.set-group{margin-top:22px}
-.set-label{display:block;font-weight:800;font-size:14.5px;margin-bottom:9px}
-.set-seg{display:inline-flex;gap:2px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:3px;flex-wrap:wrap}
-.set-seg button{border:0;background:transparent;border-radius:9px;padding:8px 16px;font-weight:700;font-size:13.5px;color:var(--muted);cursor:pointer;min-height:40px;transition:background .15s,color .15s}
-.set-seg button:hover{color:var(--ink)}
-.set-seg button.sel{background:var(--surface);color:var(--ink);font-weight:800;box-shadow:var(--shadow)}
-.set-hint{color:var(--faint);font-size:12.5px;font-weight:600;margin:8px 0 0}
+/* Settings — clean dense list (mockup style): black surface, hairlines, icon tiles, toggles */
+.set-wrap{max-width:680px}
+.set-head{margin:2px 0 18px}
+.set-head h3{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
+.set-head p{color:var(--muted);font-size:13.5px;font-weight:600;margin:4px 0 0}
+.set-section-label{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin:20px 2px 8px}
+.set-section-label:first-of-type{margin-top:0}
+.set-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.set-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line);min-height:62px;color:var(--ink);text-decoration:none;width:100%;box-sizing:border-box;background:var(--surface);text-align:left}
+.set-row:last-child{border-bottom:0}
+a.set-row,button.set-row{cursor:pointer;font-family:inherit}
+a.set-row:hover,button.set-row:hover{background:var(--surface2)}
+.set-row-stack{flex-direction:column;align-items:stretch;gap:10px;padding-top:14px;padding-bottom:14px}
+.set-row-top{display:flex;align-items:center;gap:12px;width:100%}
+.set-ico{width:36px;height:36px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none;color:var(--ink)}
+.set-ico svg{width:18px;height:18px;flex:none}
+.set-ico-danger{background:color-mix(in srgb,var(--red) 10%, var(--surface));border-color:color-mix(in srgb,var(--red) 22%, var(--line));color:var(--red)}
+.set-main{flex:1;min-width:0}
+.set-label{display:block;font-weight:700;font-size:14.5px;line-height:1.2;color:var(--ink)}
+.set-sub{display:block;color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.35;margin-top:2px}
+.set-value{font-weight:700;font-size:13.5px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;flex:none;white-space:nowrap}
+.set-value svg{width:16px;height:16px;color:var(--faint)}
+.set-row.is-disabled{opacity:.72}
+.set-toggle{width:48px;height:28px;border-radius:999px;background:var(--surface2);border:1px solid var(--line2);position:relative;cursor:pointer;flex:none;padding:0;min-height:28px;transition:background .18s,border-color .18s}
+.set-toggle::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:transform .18s,background .18s}
+.set-toggle.on{background:var(--ink);border-color:var(--ink)}
+.set-toggle.on::after{transform:translateX(20px);background:var(--bg)}
+.set-toggle:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.set-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.set-pills button,.set-seg button{border:1px solid var(--line);background:var(--surface2);color:var(--muted);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;min-height:36px;font-family:inherit;transition:background .15s,color .15s,border-color .15s}
+.set-pills button:hover,.set-seg button:hover{color:var(--ink);border-color:var(--line2)}
+.set-pills button.sel,.set-seg button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:800}
+.set-seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+.set-group{margin-top:0}
+.set-hint{color:var(--faint);font-size:12px;font-weight:600;margin:0;line-height:1.4}
+.set-disconnect{color:var(--red)}
+.set-disconnect .set-label{color:var(--red)}
+.set-foot{color:var(--faint);font-size:12px;font-weight:600;margin:12px 2px 0;line-height:1.5;word-break:break-all}
+.set-foot strong{color:var(--muted)}
+#pt-settings .slip-group button.sel,#pt-settings .set-seg button.sel,#pt-settings .set-pills button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#pt-settings .slip-group button{border-radius:999px;background:var(--surface2);color:var(--muted);border-color:var(--line)}
+#pt-settings .slip-group button:hover{color:var(--ink);border-color:var(--line2)}
+#settingsWalletAddr{word-break:break-all;font-size:11.5px}
+.set-un-ava{width:40px;height:40px;border-radius:50%;flex:none}
+.set-un-ava .un-ava{width:40px;height:40px}
+button.set-row .set-label{color:var(--ink)}
 .sub-title{font-size:15.5px;margin:22px 0 4px}
 .tx-link{border:0;background:none;color:var(--pink-dark);font-weight:800;font-size:12.5px;cursor:pointer;padding:6px 4px;min-height:32px;white-space:nowrap;text-decoration:none}
 .tx-link:hover{text-decoration:underline}
@@ -881,7 +919,7 @@ button.stat-card:active{transform:scale(.985)}
 .pt-tabs{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px;position:sticky;top:84px}
 .pt-tab{border:0;background:transparent;border-radius:11px;padding:12px 14px;font-weight:700;font-size:14.5px;color:var(--muted);cursor:pointer;text-align:left;min-height:46px;transition:background .18s,color .18s;display:flex;align-items:center;gap:9px;white-space:nowrap;font-family:inherit}
 .pt-tab:hover{color:var(--ink);background:var(--surface2)}
-.pt-tab.active{background:var(--pink-pale);color:var(--pink-dark);font-weight:800}
+.pt-tab.active{background:var(--ink);color:var(--bg);font-weight:800}
 .pt-layer{display:none;min-width:0}
 .pt-layer.active{display:block;animation:pfLayerIn .2s ease}
 @keyframes pfLayerIn{from{opacity:0}to{opacity:1}}
@@ -2914,31 +2952,83 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
 
       <!-- Layer: Settings -->
       <div class="pt-layer" id="pt-settings">
-      <div class="panel">
-        <h3>Settings</h3>
-        <p style="margin:4px 0 0;max-width:64ch">Preferences for this browser — saved automatically and applied right away.</p>
-        <div class="set-group">
-          <span class="set-label" id="setThemeLabel">Theme</span>
-          <div class="set-seg" role="group" aria-labelledby="setThemeLabel">
-            <button type="button" data-act="set-theme" data-val="dark" aria-pressed="false">Dark</button>
-            <button type="button" data-act="set-theme" data-val="light" aria-pressed="true">Light</button>
+      <div class="set-wrap">
+        <div class="set-head"><h3>Settings</h3><p>Saved in this browser · applied right away</p></div>
+
+        <div class="set-section-label">Account</div>
+        <div class="set-card">
+          <button type="button" class="set-row" data-act="goto-username" aria-label="Open username settings">
+            <span class="set-un-ava" id="setUnAva"><span class="un-ava" aria-hidden="true">?</span></span>
+            <span class="set-main"><span class="set-label" id="setUnName">Claim username</span><span class="set-sub" id="setUnSub">Pick a unique @name for your wallet</span></span>
+            <span class="set-value" id="setUnAction">Claim<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+          </button>
+        </div>
+
+        <div class="set-section-label">Appearance</div>
+        <div class="set-card">
+          <div class="set-row">
+            <span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg></span>
+            <span class="set-main"><span class="set-label" id="setThemeLabel">Dark Mode</span><span class="set-sub" id="setThemeSub">Off</span></span>
+            <button type="button" class="set-toggle" id="setThemeToggle" data-act="toggle-theme" role="switch" aria-checked="false" aria-label="Dark Mode"></button>
+          </div>
+          <div class="set-row is-disabled" aria-disabled="true">
+            <span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20Z"/></svg></span>
+            <span class="set-main"><span class="set-label">Language</span><span class="set-sub">More languages coming soon</span></span>
+            <span class="set-value">English<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+          </div>
+          <div class="set-row is-disabled" aria-disabled="true">
+            <span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5.5H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg></span>
+            <span class="set-main"><span class="set-label">Currency</span><span class="set-sub">All prices shown in USD</span></span>
+            <span class="set-value">USD</span>
           </div>
         </div>
-        <div class="set-group">
-          <span class="set-label" id="setSlipLabel">Default slippage</span>
-          <span class="slip-group" role="group" aria-labelledby="setSlipLabel"><button type="button" data-act="slip" data-slip="0.5">0.5%</button><button type="button" data-act="slip" data-slip="1" class="sel" aria-pressed="true">1%</button><button type="button" data-act="slip" data-slip="2">2%</button><button type="button" data-act="set-slip-custom" id="setSlipCustomBtn" aria-pressed="false">Custom</button><input class="slip-custom-input" id="setSlipCustomInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.0%" aria-label="Custom default slippage percent" style="display:none"/></span>
-          <p class="set-hint">Pre-fills the slippage on every Buy/Sell form — you can still change it on a single trade. Custom range 0.1–50%.</p>
-        </div>
-        <div class="set-group">
-          <span class="set-label" id="setTfLabel">Default chart timeframe</span>
-          <div class="set-seg" role="group" aria-labelledby="setTfLabel">
-            <button type="button" data-act="set-tf" data-tf="1m" aria-pressed="false">1m</button>
-            <button type="button" data-act="set-tf" data-tf="5m" aria-pressed="true">5m</button>
-            <button type="button" data-act="set-tf" data-tf="15m" aria-pressed="false">15m</button>
-            <button type="button" data-act="set-tf" data-tf="1h" aria-pressed="false">1h</button>
+
+        <div class="set-section-label">Trading</div>
+        <div class="set-card">
+          <div class="set-row">
+            <span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+            <span class="set-main"><span class="set-label">Notifications</span><span class="set-sub">In-app alerts in this browser</span></span>
+            <button type="button" class="set-toggle on" id="setNotifToggle" data-act="toggle-notif" role="switch" aria-checked="true" aria-label="Notifications"></button>
           </div>
-          <p class="set-hint">Token detail charts open on this timeframe.</p>
+          <div class="set-row set-row-stack">
+            <div class="set-row-top">
+              <span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>
+              <span class="set-main"><span class="set-label" id="setSlipLabel">Default slippage</span><span class="set-sub">Pre-fills Buy / Sell · custom 0.1–50%</span></span>
+            </div>
+            <span class="set-pills slip-group" role="group" aria-labelledby="setSlipLabel"><button type="button" data-act="slip" data-slip="0.5">0.5%</button><button type="button" data-act="slip" data-slip="1" class="sel" aria-pressed="true">1%</button><button type="button" data-act="slip" data-slip="2">2%</button><button type="button" data-act="set-slip-custom" id="setSlipCustomBtn" aria-pressed="false">Custom</button><input class="slip-custom-input" id="setSlipCustomInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.0%" aria-label="Custom default slippage percent" style="display:none"/></span>
+          </div>
+          <div class="set-row set-row-stack">
+            <div class="set-row-top">
+              <span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg></span>
+              <span class="set-main"><span class="set-label" id="setTfLabel">Default chart timeframe</span><span class="set-sub">Charts open on this timeframe</span></span>
+            </div>
+            <div class="set-seg" role="group" aria-labelledby="setTfLabel">
+              <button type="button" data-act="set-tf" data-tf="1m" aria-pressed="false">1m</button>
+              <button type="button" data-act="set-tf" data-tf="5m" aria-pressed="true">5m</button>
+              <button type="button" data-act="set-tf" data-tf="15m" aria-pressed="false">15m</button>
+              <button type="button" data-act="set-tf" data-tf="1h" aria-pressed="false">1h</button>
+            </div>
+          </div>
         </div>
+
+        <div class="set-section-label">Support</div>
+        <div class="set-card">
+          <a class="set-row" href="docs.html" target="_blank" rel="noopener">
+            <span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
+            <span class="set-main"><span class="set-label">Docs &amp; API</span><span class="set-sub">Guides, contracts &amp; API reference</span></span>
+            <span class="set-value"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+          </a>
+        </div>
+
+        <div class="set-section-label">Wallet</div>
+        <div class="set-card">
+          <button type="button" class="set-row set-disconnect" data-act="disconnect">
+            <span class="set-ico set-ico-danger" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg></span>
+            <span class="set-main"><span class="set-label">Disconnect Wallet</span><span class="set-sub" id="settingsWalletAddr">Connected wallet</span></span>
+            <span class="set-value" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+          </button>
+        </div>
+        <p class="set-foot">Slippage &amp; timeframe keep your saved defaults — change them here or per trade.</p>
       </div>
       </div>
 
@@ -5672,7 +5762,7 @@ function resetCreateFull(){
 }
 /* ===== Toast ===== *//* ===== Toast ===== */
 var toastTimer;
-function toast(msg){var el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show')},3400)}
+function toast(msg){try{if(typeof sakuraSettings!=='undefined'&&sakuraSettings&&sakuraSettings.notifications===false)return}catch(e){} var el=document.getElementById('toast');if(!el)return;el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show')},3400)}
 /* ===== Header actions ===== */
 /* Header overflow (⋮) menu: socials + contract links. Mirrors the
    wallet menu's pattern — toggled by its button, closed by picking
@@ -5705,13 +5795,16 @@ document.addEventListener('click',function(e){
 var SAKURA_SETTINGS_KEY='sakura-settings-v1';
 var SAKURA_TFS=['1m','5m','15m','1h'];
 function loadSakuraSettings(){
-  var d={theme:null,slippage:1,chartTf:'5m'};
+  var d={theme:null,slippage:1,chartTf:'5m',notifications:true,language:'en',currency:'USD'};
   try{
     var s=JSON.parse(localStorage.getItem(SAKURA_SETTINGS_KEY)||'{}');
     if(s.theme==='dark'||s.theme==='light')d.theme=s.theme;
     if(!d.theme){var st=localStorage.getItem('sakura-theme'); if(st==='dark'||st==='light')d.theme=st}
     if(typeof s.slippage==='number'&&isFinite(s.slippage)&&s.slippage>=0.1&&s.slippage<=50)d.slippage=s.slippage;
     if(SAKURA_TFS.indexOf(s.chartTf)>-1)d.chartTf=s.chartTf;
+    if(typeof s.notifications==='boolean')d.notifications=s.notifications;
+    if(s.language==='en')d.language=s.language;
+    if(s.currency==='USD')d.currency=s.currency;
   }catch(e){}
   return d;
 }
@@ -5727,12 +5820,29 @@ function applyTheme(t,quiet){
   syncSettingsUI();
   if(!quiet)toast(t==='dark'?'Dark theme on':'Light theme on');
 }
+function setNotifications(on){
+  sakuraSettings.notifications=!!on; saveSakuraSettings(); syncSettingsUI();
+  if(on)toast('Notifications on');
+}
+function gotoUsernameFromSettings(){
+  setProfileTab('overview');
+  setTimeout(function(){
+    var p=document.getElementById('usernamePanel'); if(p)p.scrollIntoView({behavior:'smooth',block:'start'});
+    var inp=document.getElementById('unInput'); if(inp){try{inp.focus({preventScroll:true})}catch(e){}}
+  },90);
+}
 function syncSettingsUI(){
   var theme=currentTheme();
   document.querySelectorAll('[data-act="set-theme"]').forEach(function(b){
     var on=b.getAttribute('data-val')===theme;
     b.classList.toggle('sel',on); b.setAttribute('aria-pressed',on?'true':'false');
   });
+  var tt=document.getElementById('setThemeToggle');
+  if(tt){var dark=theme==='dark'; tt.classList.toggle('on',dark); tt.setAttribute('aria-checked',dark?'true':'false')}
+  var tsub=document.getElementById('setThemeSub'); if(tsub)tsub.textContent=theme==='dark'?'On':'Off';
+  var nt=document.getElementById('setNotifToggle');
+  if(nt){var non=sakuraSettings.notifications!==false; nt.classList.toggle('on',non); nt.setAttribute('aria-checked',non?'true':'false')}
+  if(typeof syncSettingsUsername==='function'){try{syncSettingsUsername()}catch(e){}}
   document.querySelectorAll('[data-act="set-tf"]').forEach(function(b){
     var on=b.getAttribute('data-tf')===sakuraSettings.chartTf;
     b.classList.toggle('sel',on); b.setAttribute('aria-pressed',on?'true':'false');
@@ -5815,7 +5925,7 @@ function setProfileTab(name){
   /* Wallet Options / Disconnect live only under the artwork card
      on Overview — the card itself never changes between tabs. */
   var ca=document.getElementById('pfCardActions'); if(ca)ca.style.display=name==='overview'?'flex':'none';
-  if(name==='settings')syncSettingsUI();
+  if(name==='settings'){syncSettingsUI(); if(typeof paintOwnUsername==='function'){try{paintOwnUsername()}catch(e){}}}
   if(typeof profLazySection==='function')profLazySection(name);
 }
 function toggleBreakdown(){
@@ -6170,6 +6280,9 @@ document.addEventListener('click',function(e){
     else if(act==='copy-addr')copyAddress();
     else if(act==='ptab')setProfileTab(el.getAttribute('data-tab'));
     else if(act==='set-theme')applyTheme(el.getAttribute('data-val'));
+    else if(act==='toggle-theme')toggleTheme();
+    else if(act==='toggle-notif')setNotifications(sakuraSettings.notifications===false);
+    else if(act==='goto-username')gotoUsernameFromSettings();
     else if(act==='set-slip-custom')openSetSlipCustom();
     else if(act==='set-tf')setDefaultTf(el.getAttribute('data-tf'));
     else if(act==='breakdown')toggleBreakdown();
@@ -12625,8 +12738,31 @@ function unFormChanged(){
   if(!mine)return !!(v||bioV||(UN_FORM.staged&&UN_FORM.avatar));
   return v!==mine||bioV!==(prof.bio||'')||(UN_FORM.staged&&(UN_FORM.avatar||'')!==(prof.avatar||''));
 }
+function syncSettingsUsername(){
+  var wrap=el('setUnAva'), nm=el('setUnName'), sub=el('setUnSub'), act=el('setUnAction');
+  if(!nm)return;
+  var mine=(typeof liveConnected!=='undefined'&&liveConnected&&liveAccount)?usernameOf(liveAccount):'';
+  var chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;color:var(--faint)"><path d="m9 6 6 6-6 6"/></svg>';
+  if(mine){
+    nm.textContent='@'+mine;
+    var bio=(UN_PROFILE[String(liveAccount).toLowerCase()]||{}).bio||'';
+    if(sub)sub.textContent=bio||'Tap to edit username, bio or logo';
+    if(act)act.innerHTML='Edit '+chev;
+    if(wrap)wrap.innerHTML='<span class="un-ava" aria-hidden="true">'+unAvaInner(liveAccount)+'</span>';
+  }else{
+    nm.textContent='Claim username';
+    if(sub)sub.textContent='Pick a unique @name for your wallet';
+    if(act)act.innerHTML='Claim '+chev;
+    if(wrap){
+      var fb=(liveAccount?String(liveAccount).slice(2,3):'?')||'?';
+      var inner=(typeof liveConnected!=='undefined'&&liveConnected&&liveAccount)?unAvaInner(liveAccount):escHtml(String(fb).toUpperCase());
+      wrap.innerHTML='<span class="un-ava" aria-hidden="true">'+inner+'</span>';
+    }
+  }
+}
 function paintOwnUsername(){
   var panel=el('usernamePanel'); if(!panel)return;
+  try{syncSettingsUsername()}catch(e){}
   var reg=usernameRegistryAddr();
   if(liveConnected&&liveAccount)usernameKick(liveAccount);
   var mine=(liveConnected&&liveAccount)?usernameOf(liveAccount):'';
@@ -12647,6 +12783,7 @@ function paintOwnUsername(){
     }
   }
   syncUnForm();
+  try{syncSettingsUsername()}catch(e){}
 }
 function syncUnForm(){
   var inp=el('unInput'), st=el('unState'), btn=el('unClaimBtn'), cancel=el('unCancelBtn');
