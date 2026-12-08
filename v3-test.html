@@ -68,6 +68,7 @@ a{color:#F472A0}.addr{font-size:11px;color:#9a9a9a;word-break:break-all}
  <label>Tarik likuiditas (%)</label>
  <input id="rmPct" inputmode="numeric" value="100">
  <button class="ghost" id="rmBtn" disabled>Tarik Likuiditas</button>
+ <div class="muted" id="feeInfo" style="margin-top:12px">Fee bisa di-claim: —</div>
  <button class="ghost" id="claimBtn" disabled>Claim Fee</button>
  <div class="muted">Tarik/claim pertama kali butuh 1x izin operator ke Position Manager.</div>
 </div>
@@ -100,7 +101,9 @@ const TOKENS={
  MESIAH:['0x3D7F729145a4CCEE11BBbfBE1A19F780e13Aab46',18,0]};
 const ERC20=['function balanceOf(address) view returns(uint256)','function allowance(address,address) view returns(uint256)','function approve(address,uint256) returns(bool)'];
 const FACTORY=['function getPool(address,address,uint24) view returns(address)','function createPool(address,address,uint24) returns(address)','function initializePool(address,uint160)'];
-const POOL=['function slot0() view returns(uint160,int24,bool)','function liquidity() view returns(uint128)','function getPosition(address,int24,int24) view returns(uint128,uint256,uint256,uint128,uint128)','function approveOperator(address,bool)','function operatorApproved(address,address) view returns(bool)','function initialize(uint160)'];
+const POOL=['function slot0() view returns(uint160,int24,bool)','function liquidity() view returns(uint128)','function getPosition(address,int24,int24) view returns(uint128,uint256,uint256,uint128,uint128)','function approveOperator(address,bool)','function operatorApproved(address,address) view returns(bool)','function initialize(uint160)',
+'function feeGrowthGlobal0X128() view returns(uint256)','function feeGrowthGlobal1X128() view returns(uint256)',
+'function ticks(int24) view returns(uint128,int128,uint256,uint256,bool)'];
 const ROUTER=['function exactInputSingle(tuple(address tokenIn,address tokenOut,uint24 fee,address recipient,uint256 amountIn,uint256 amountOutMinimum,uint160 sqrtPriceLimitX96,uint256 deadline)) returns(uint256)'];
 const PM=['function mint(tuple(address token0,address token1,uint24 fee,int24 tickLower,int24 tickUpper,uint128 liquidity,uint256 amount0Max,uint256 amount1Max,address recipient,uint256 deadline)) returns(uint256,uint256)',
 'function burn(address,address,uint24,int24,int24,uint128,uint256) returns(uint256,uint256)',
@@ -114,6 +117,26 @@ const T=s=>({sym:s,addr:TOKENS[s][0],dec:TOKENS[s][1],stable:!!TOKENS[s][2]});
 const direct=()=>T(symIn()).stable||T(symOut()).stable;
 const sorted=()=>[T(symIn()),T(symOut())].sort((a,b)=>a.addr.toLowerCase()<b.addr.toLowerCase()?-1:1);
 const fmt=(n,d=6)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
+const fmtAmt=(raw,dec)=>{const n=Number(ethers.formatUnits(raw,dec));
+ if(n!==0&&Math.abs(n)<0.000001)return n.toExponential(3);
+ return fmt(n,6)};
+const MASK256=(1n<<256n)-1n, Q128=1n<<128n;
+const sub256=(a,b)=>(a-b)&MASK256;
+// Replika _feeGrowthInside pool: fee terakumulasi sejak checkpoint posisi
+// belum masuk tokensOwed sampai ada poke (collect/burn/mint), jadi dihitung di sini.
+function feeGrowthInside(curTick,lower,upper,g0,g1){
+ const below0=CFG.lo<=curTick?lower[2]:sub256(g0,lower[2]);
+ const below1=CFG.lo<=curTick?lower[3]:sub256(g1,lower[3]);
+ const above0=CFG.hi>curTick?upper[2]:sub256(g0,upper[2]);
+ const above1=CFG.hi>curTick?upper[3]:sub256(g1,upper[3]);
+ return [sub256(sub256(g0,below0),above0),sub256(sub256(g1,below1),above1)];
+}
+function claimableFees(pos,curTick,lower,upper,g0,g1){
+ const [in0,in1]=feeGrowthInside(curTick,lower,upper,g0,g1);
+ const L=pos[0];
+ return [pos[3]+sub256(in0,pos[1])*L/Q128, pos[4]+sub256(in1,pos[2])*L/Q128];
+}
+function setFeeInfo(txt){$('feeInfo').textContent=txt}
 // Harga awal preset: MESIAH/tUSDC atau MESIAH/tUSDT = MC $100.000 (supply 1B) -> $0,0001/MESIAH
 function presetInitPrice(){
  const a=symIn(),b=symOut();
@@ -184,18 +207,22 @@ async function showBalances(){
 async function refresh(){
  labels();
  try{
-  if(symIn()===symOut()){$('price').textContent='Pilih dua coin berbeda';$('reserves').textContent='';poolReady=false;showInitBox(false);renderAddrs();return}
+  if(symIn()===symOut()){$('price').textContent='Pilih dua coin berbeda';$('reserves').textContent='';poolReady=false;showInitBox(false);setFeeInfo('Fee bisa di-claim: 0');$('claimBtn').disabled=true;renderAddrs();return}
   const p=await findPool(); renderAddrs();
   if(!p){poolReady=false;sqrtP=0;resIn=resOut=0;$('price').textContent='Pool belum ada';$('tick').textContent='';
    $('reserves').textContent='Pool '+symIn()+'/'+symOut()+' belum dibuat — tambah likuiditas akan membuatnya otomatis.';
-   $('amtOut').value='';$('posInfo').textContent='';showInitBox(true);await showBalances();return}
+   $('amtOut').value='';$('posInfo').textContent='Posisi full-range kamu: tidak ada (pool belum ada)';
+   setFeeInfo('Fee bisa di-claim: 0 '+symIn()+' + 0 '+symOut());$('claimBtn').disabled=true;
+   showInitBox(true);await showBalances();return}
   const a=T(symIn()),b=T(symOut());
   const pool=new ethers.Contract(p,POOL,read);
   const ca=new ethers.Contract(a.addr,ERC20,read),cb=new ethers.Contract(b.addr,ERC20,read);
   const [s0,liq,bA,bB]=await Promise.all([pool.slot0(),pool.liquidity(),ca.balanceOf(p),cb.balanceOf(p)]);
   if(!s0[2]){poolReady=false;sqrtP=0;resIn=resOut=0;$('price').textContent='Pool belum di-initialize';$('tick').textContent='';
    $('reserves').textContent='Tambah likuiditas akan meng-initialize pool ini di harga awal, lalu mint posisimu.';
-   $('amtOut').value='';$('posInfo').textContent='';showInitBox(true);await showBalances();return}
+   $('amtOut').value='';$('posInfo').textContent='Posisi full-range kamu: tidak ada (pool belum di-initialize)';
+   setFeeInfo('Fee bisa di-claim: 0 '+a.sym+' + 0 '+b.sym);$('claimBtn').disabled=true;
+   showInitBox(true);await showBalances();return}
   poolReady=true;showInitBox(false);
   sqrtP=Number(s0[0])/2**96;
   resIn=Number(ethers.formatUnits(bA,a.dec)); resOut=Number(ethers.formatUnits(bB,b.dec));
@@ -206,11 +233,27 @@ async function refresh(){
   $('tick').textContent='tick '+s0[1].toString();
   $('reserves').textContent='Pool: '+fmt(resIn,4)+' '+a.sym+' + '+fmt(resOut,4)+' '+b.sym+' · L '+liq.toString();
   if(account){
-   const [mA,mB,pos]=await Promise.all([ca.balanceOf(account),cb.balanceOf(account),pool.getPosition(account,CFG.lo,CFG.hi)]);
+   const [mA,mB,pos,g0,g1,lower,upper]=await Promise.all([ca.balanceOf(account),cb.balanceOf(account),
+     pool.getPosition(account,CFG.lo,CFG.hi),pool.feeGrowthGlobal0X128(),pool.feeGrowthGlobal1X128(),
+     pool.ticks(CFG.lo),pool.ticks(CFG.hi)]);
    myL=pos[0]; const [t0,t1]=sorted();
    $('balances').textContent='Saldo kamu: '+fmt(Number(ethers.formatUnits(mA,a.dec)),4)+' '+a.sym+' · '+fmt(Number(ethers.formatUnits(mB,b.dec)),4)+' '+b.sym;
-   $('posInfo').textContent='Posisi full-range '+a.sym+'/'+b.sym+': L '+myL.toString()+' · fee belum diambil: '
-     +fmt(Number(ethers.formatUnits(pos[3],t0.dec)))+' '+t0.sym+' + '+fmt(Number(ethers.formatUnits(pos[4],t1.dec)))+' '+t1.sym;
+   const [fee0,fee1]=claimableFees(pos,Number(s0[1]),lower,upper,g0,g1);
+   $('posInfo').textContent='Posisi full-range '+a.sym+'/'+b.sym+': L '+myL.toString()
+     +(myL===0n&&fee0===0n&&fee1===0n?' (tidak ada posisi)':'');
+   let feeTxt='Fee bisa di-claim: '+fmtAmt(fee0,t0.dec)+' '+t0.sym+' + '+fmtAmt(fee1,t1.dec)+' '+t1.sym;
+   // Total USD hanya bila satu sisi stable ($1) dan harga pool ada: px = b per 1 a.
+   const amtA=Number(ethers.formatUnits(a.sym===t0.sym?fee0:fee1,a.dec));
+   const amtB=Number(ethers.formatUnits(b.sym===t0.sym?fee0:fee1,b.dec));
+   let usd=null;
+   if(a.stable&&px>0)usd=amtA+amtB/px;
+   else if(b.stable)usd=amtB+amtA*px;
+   if(usd!==null)feeTxt+=' ≈ $'+fmt(usd,usd!==0&&usd<0.01?6:2);
+   setFeeInfo(feeTxt);
+   $('claimBtn').disabled=(fee0===0n&&fee1===0n);
+  }else{
+   myL=0n;$('posInfo').textContent='Posisi full-range kamu: connect wallet untuk melihat';
+   setFeeInfo('Fee bisa di-claim: connect wallet untuk melihat');$('claimBtn').disabled=true;
   }
   quote();
  }catch(e){ $('price').textContent='RPC lambat, mencoba lagi…'; }
