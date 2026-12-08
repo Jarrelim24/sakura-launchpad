@@ -2530,6 +2530,14 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
 .pub-tok-main{flex:1;min-width:0}
 .pub-tok-name{font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pub-tok-sub{color:var(--muted);font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== Language / currency pickers (Settings) ===== */
+.file-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;opacity:0;overflow:hidden;pointer-events:none;border:0!important;padding:0!important}
+label.btn{cursor:pointer}
+.set-pills button{min-height:40px}
+#unBtnReason{margin:8px 0 0}
+.btn-blue:not(:disabled){opacity:1;background:#1D9BF0;color:#fff}
+.set-cur-note{color:var(--faint);font-size:12px;font-weight:600;margin:8px 2px 0;line-height:1.5}
 </style>
 </head>
 <body>
@@ -2540,7 +2548,7 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
     Sakura
   </a>
   <nav class="nav" aria-label="Main">
-    <a href="#launches" data-nav="launches" class="active" data-act="view" data-view="launches">Launches</a><a href="#analytics" data-nav="analytics" data-act="view" data-view="analytics">Analytics</a><a href="#how-it-works" data-nav="how-it-works" data-act="view" data-view="how-it-works">How It Works</a><a href="#create" data-nav="create" data-act="view" data-view="create">Create Token</a><a href="#profile" data-nav="profile" data-act="view" data-view="profile">Profile</a><a href="docs.html" target="_blank" rel="noopener">Docs</a>
+    <a href="#launches" data-nav="launches" class="active" data-act="view" data-view="launches" data-i18n="nav_launches">Launches</a><a href="#analytics" data-nav="analytics" data-act="view" data-view="analytics" data-i18n="nav_analytics">Analytics</a><a href="#how-it-works" data-nav="how-it-works" data-act="view" data-view="how-it-works" data-i18n="nav_how">How It Works</a><a href="#create" data-nav="create" data-act="view" data-view="create" data-i18n="nav_create">Create Token</a><a href="#profile" data-nav="profile" data-act="view" data-view="profile" data-i18n="nav_profile">Profile</a><a href="docs.html" target="_blank" rel="noopener">Docs</a>
   </nav>
   <div class="top-actions">
     <button class="icon-btn" id="themeBtn" aria-label="Toggle dark / light theme" data-act="theme"><svg class="ic ic-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg><svg class="ic ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -2561,12 +2569,12 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
           <span class="hero-banner-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" aria-hidden="true"><defs><path id="petal-hero" d="M120 118 C96 92 92 58 104 30 L120 46 L136 30 C148 58 144 92 120 118 Z"/></defs><g fill="#F472A0"><use href="#petal-hero"/><use href="#petal-hero" transform="rotate(72 120 120)"/><use href="#petal-hero" transform="rotate(144 120 120)"/><use href="#petal-hero" transform="rotate(216 120 120)"/><use href="#petal-hero" transform="rotate(288 120 120)"/></g><circle cx="120" cy="120" r="10" fill="#E10600"/></svg></span>
           <h1 class="hero-banner-title">Sakura <span class="grad">Launchpad</span></h1>
         </div>
-        <p class="hero-banner-tag">Launch, trade, and grow together on Loop Network.</p>
+        <p class="hero-banner-tag" data-i18n="hero_tag">Launch, trade, and grow together on Loop Network.</p>
         <div class="hero-banner-actions">
-          <button class="btn btn-primary hero-banner-cta" data-act="view" data-view="create">Launch a Token</button>
+          <button class="btn btn-primary hero-banner-cta" data-act="view" data-view="create" data-i18n="hero_launch">Launch a Token</button>
           <!-- Watch Intro: opens the in-page player for intro-video.mp4, a
                standalone file served next to this page. -->
-          <button type="button" class="hero-banner-watch" data-act="intro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5Z" fill="currentColor" stroke="none"/></svg>Watch Intro</button>
+          <button type="button" class="hero-banner-watch" data-act="intro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5Z" fill="currentColor" stroke="none"/></svg><span data-i18n="hero_watch">Watch Intro</span></button>
         </div>
       </div>
     </div>
@@ -2599,28 +2607,28 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
   <!-- TOKEN LIST -->
   <section class="section" id="explore" style="padding-top:10px"><div class="wrap">
     <div class="list-zone">
-    <div class="sec-head" style="margin-bottom:10px"><h2 style="font-size:21px" id="allTokensHead">All Tokens — Live on Loop</h2></div>
+    <div class="sec-head" style="margin-bottom:10px"><h2 style="font-size:21px" id="allTokensHead" data-i18n="all_tokens">All Tokens — Live on Loop</h2></div>
     <p class="fresh-line" id="freshLine" role="status"></p>
     <div class="control-bar">
-    <label class="search search-big"><svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="searchInput" type="search" placeholder="Search name, ticker, or creator…" aria-label="Search Sakura tokens by name, ticker, or creator"/></label>
+    <label class="search search-big"><svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="searchInput" type="search" placeholder="Search name, ticker, or creator…" data-i18n-ph="search_ph" aria-label="Search Sakura tokens by name, ticker, or creator"/></label>
     <div class="sort-row" role="tablist" aria-label="Sort tokens">
-      <button class="sort-chip active" data-sort="trending" data-act="sort" role="tab" aria-selected="true">Trending</button>
-      <button class="sort-chip" data-sort="mcap" data-act="sort" role="tab" aria-selected="false">Market cap</button>
-      <button class="sort-chip" data-sort="new" data-act="sort" role="tab" aria-selected="false">New</button>
-      <button class="sort-chip" data-sort="oldest" data-act="sort" role="tab" aria-selected="false">Oldest</button>
-      <button class="sort-chip" data-sort="vol24" data-act="sort" role="tab" aria-selected="false">24h volume</button>
+      <button class="sort-chip active" data-sort="trending" data-act="sort" role="tab" aria-selected="true" data-i18n="sort_trending">Trending</button>
+      <button class="sort-chip" data-sort="mcap" data-act="sort" role="tab" aria-selected="false" data-i18n="col_mcap">Market cap</button>
+      <button class="sort-chip" data-sort="new" data-act="sort" role="tab" aria-selected="false" data-i18n="sort_new">New</button>
+      <button class="sort-chip" data-sort="oldest" data-act="sort" role="tab" aria-selected="false" data-i18n="sort_oldest">Oldest</button>
+      <button class="sort-chip" data-sort="vol24" data-act="sort" role="tab" aria-selected="false" data-i18n="sort_vol24">24h volume</button>
     </div>
     <div class="fee-filter-row" role="group" aria-label="Filter tokens by creator fee type">
-      <button class="fee-chip active" data-ftype="all" data-act="fee-type" aria-pressed="true">All types</button>
-      <button class="fee-chip" data-ftype="wallet" data-act="fee-type" aria-pressed="false">Fee wallet</button>
-      <button class="fee-chip" data-ftype="holders" data-act="fee-type" aria-pressed="false">Holder rewards</button>
-      <button class="fee-chip" data-ftype="buyback" data-act="fee-type" aria-pressed="false">Buyback &amp; burn</button>
+      <button class="fee-chip active" data-ftype="all" data-act="fee-type" aria-pressed="true" data-i18n="fee_all">All types</button>
+      <button class="fee-chip" data-ftype="wallet" data-act="fee-type" aria-pressed="false" data-i18n="fee_wallet">Fee wallet</button>
+      <button class="fee-chip" data-ftype="holders" data-act="fee-type" aria-pressed="false" data-i18n="fee_holders">Holder rewards</button>
+      <button class="fee-chip" data-ftype="buyback" data-act="fee-type" aria-pressed="false" data-i18n="fee_buyback">Buyback &amp; burn</button>
     </div>
     <div class="filter-line">
       <div class="filter-tabs" role="tablist" aria-label="Filter tokens by status">
-        <button class="ftab active" data-filter="all" data-act="filter">All</button>
-        <button class="ftab" data-filter="soon" data-act="filter">Near graduation</button>
-        <button class="ftab" data-filter="graduated" data-act="filter">Graduated</button>
+        <button class="ftab active" data-filter="all" data-act="filter" data-i18n="tab_all">All</button>
+        <button class="ftab" data-filter="soon" data-act="filter" data-i18n="tab_near">Near graduation</button>
+        <button class="ftab" data-filter="graduated" data-act="filter" data-i18n="tab_graduated">Graduated</button>
       </div>
       <div class="pair-dd-wrap" id="listPairWrap">
         <button type="button" class="pair-filter-btn" id="pairFilterBtn" data-act="list-pair-toggle" aria-haspopup="true" aria-expanded="false"><span id="pairFilterLabel">Pair: Any</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -2662,7 +2670,7 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
 
   <!-- ================= PAGE 2: HOW IT WORKS ================= -->
   <div class="view" id="view-how-it-works">
-  <div class="wrap view-top"><button class="btn btn-ghost" data-act="view" data-view="launches">← Back to Launches</button></div>
+  <div class="wrap view-top"><button class="btn btn-ghost" data-act="view" data-view="launches" data-i18n="back_launches">← Back to Launches</button></div>
   <section class="section" id="how-it-works" style="background:var(--bg2);border-block:1px solid var(--line)"><div class="wrap">
     <div class="sec-head" style="display:block"><h2 style="font-size:30px">How Sakura Works</h2><p>Launch, trade, graduate — fair from the first second.</p></div>
     <div class="intro-video-sec">
@@ -2711,9 +2719,9 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
 
   <!-- ================= PAGE 3: CREATE TOKEN ================= -->
   <div class="view" id="view-create">
-  <div class="wrap view-top"><button class="btn btn-ghost" data-act="view" data-view="launches">← Back to Launches</button></div>
+  <div class="wrap view-top"><button class="btn btn-ghost" data-act="view" data-view="launches" data-i18n="back_launches">← Back to Launches</button></div>
   <section class="section" id="create"><div class="wrap">
-    <div class="sec-head" style="display:block"><h2 style="font-size:30px">Create Your Token</h2><p id="createSub">Two steps: name your token, then set its economics.</p></div>
+    <div class="sec-head" style="display:block"><h2 style="font-size:30px" data-i18n="create_title">Create Your Token</h2><p id="createSub" data-i18n="create_sub">Two steps: name your token, then set its economics.</p></div>
     <div class="cw-stepper" aria-hidden="true"><span class="cw-seg on" id="indStep1"><span class="cw-n" id="indNum1">1</span>Identity</span><span class="cw-line"></span><span class="cw-seg" id="indStep2"><span class="cw-n">2</span>Economics</span></div>
     <div class="create-layout">
       <form id="createForm" novalidate>
@@ -2721,7 +2729,7 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
         <div class="cw-acc" id="createAcc" style="display:none"><div data-pv></div></div>
 
         <div id="step1">
-          <h3 class="step-title">Give it a name and a face.</h3>
+          <h3 class="step-title" data-i18n="create_step1">Give it a name and a face.</h3>
           <div class="cw-card">
             <h4 class="cw-card-title">Identity</h4>
             <div class="field"><label for="fName">Token Name *</label><input id="fName" placeholder="e.g. Sakura Cat" autocomplete="off"/><div class="hint">Full name, e.g. Sakura Cat</div><p class="field-error" id="nameError" role="alert" style="display:none"></p></div>
@@ -2742,7 +2750,7 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
 
         <div id="step2" style="display:none">
           <button class="cw-back" type="button" data-act="step" data-step="1">‹ Back to Identity</button>
-          <h3 class="step-title">Choose what it trades against.</h3>
+          <h3 class="step-title" data-i18n="create_step2">Choose what it trades against.</h3>
           <div class="cw-card">
             <h4 class="cw-card-title">Pair</h4>
             <div class="field"><label id="pairLabel">Paired with</label>
@@ -2799,7 +2807,7 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
         <div class="cw-pv-end"><div data-pv></div></div>
         <div class="cw-hint-mob"><div data-hint></div></div>
         <div class="create-bar" id="createBar">
-          <div class="cb-row" id="barStep1"><span class="cb-req" id="barReq">Add a name and a ticker to continue.</span><button class="btn btn-primary cb-btn" type="button" id="continueBtn" data-act="step" data-step="2" disabled>Continue →</button></div>
+          <div class="cb-row" id="barStep1"><span class="cb-req" id="barReq">Add a name and a ticker to continue.</span><button class="btn btn-primary cb-btn" type="button" id="continueBtn" data-act="step" data-step="2" disabled data-i18n="create_continue">Continue →</button></div>
           <div class="cb-row" id="barStep2" style="display:none"><div class="cb-total"><span class="cb-tlabel">TOTAL TO LAUNCH</span><strong class="cb-tval" id="barTotalVal">0.0005 LOOP</strong><span class="cb-short" id="barShort" style="display:none"></span></div><button class="btn btn-primary cb-btn is-connect" id="launchBtn" type="submit">Connect Wallet</button></div>
         </div>
       </form>
@@ -2813,7 +2821,7 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
 
   <!-- ================= PAGE 4: PROFILE ================= -->
   <div class="view" id="view-profile">
-  <div class="wrap view-top"><button class="btn btn-ghost" data-act="view" data-view="launches">← Back to Launches</button></div>
+  <div class="wrap view-top"><button class="btn btn-ghost" data-act="view" data-view="launches" data-i18n="back_launches">← Back to Launches</button></div>
   <section class="section"><div class="wrap">
     <div class="sec-head" style="display:block"><h2 style="font-size:30px">Profile</h2></div>
 
@@ -2868,12 +2876,12 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
     <!-- Layered profile: side tabs (desktop) / horizontal tabs (mobile) -->
     <div class="profile-layout">
       <nav class="pt-tabs" aria-label="Profile sections">
-        <button class="pt-tab active" data-act="ptab" data-tab="overview" aria-pressed="true">Overview</button>
-        <button class="pt-tab" data-act="ptab" data-tab="tokens" aria-pressed="false">My Tokens</button>
-        <button class="pt-tab" data-act="ptab" data-tab="holdings" aria-pressed="false">Holdings</button>
-        <button class="pt-tab" data-act="ptab" data-tab="activity" aria-pressed="false">Activity</button>
-        <button class="pt-tab" data-act="ptab" data-tab="watchlist" aria-pressed="false">Watchlist</button>
-        <button class="pt-tab" data-act="ptab" data-tab="settings" aria-pressed="false">Settings</button>
+        <button class="pt-tab active" data-act="ptab" data-tab="overview" aria-pressed="true" data-i18n="prof_overview">Overview</button>
+        <button class="pt-tab" data-act="ptab" data-tab="tokens" aria-pressed="false" data-i18n="prof_tokens">My Tokens</button>
+        <button class="pt-tab" data-act="ptab" data-tab="holdings" aria-pressed="false" data-i18n="prof_holdings">Holdings</button>
+        <button class="pt-tab" data-act="ptab" data-tab="activity" aria-pressed="false" data-i18n="prof_activity">Activity</button>
+        <button class="pt-tab" data-act="ptab" data-tab="watchlist" aria-pressed="false" data-i18n="prof_watchlist">Watchlist</button>
+        <button class="pt-tab" data-act="ptab" data-tab="settings" aria-pressed="false" data-i18n="prof_settings">Settings</button>
       </nav>
       <div class="pt-layers">
 
@@ -2903,22 +2911,23 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
           <div class="un-avarow">
             <span class="un-ava un-ava-lg" id="unAvaPreview"></span>
             <button type="button" class="btn btn-ghost" data-act="logo-open">Ganti Logo</button>
-            <button type="button" class="btn btn-ghost" data-act="un-avatar-pick">Upload image</button>
+            <label class="btn btn-ghost" for="unAvaFile">Upload image</label>
             <button type="button" class="btn btn-ghost" data-act="un-avatar-clear" id="unAvaClear" style="display:none">Remove</button>
-            <input type="file" id="unAvaFile" accept="image/*" style="display:none"/>
+            <input type="file" id="unAvaFile" accept="image/*" class="file-visually-hidden"/>
           </div>
           <p class="un-state" id="unAvaState"></p>
           <div class="un-save-row">
             <button type="button" class="btn btn-ghost" id="unCancelBtn" data-act="un-cancel" disabled style="min-height:48px;padding:12px 20px">Batal</button>
             <button type="button" class="btn btn-blue" id="unClaimBtn" data-act="un-claim" disabled style="min-height:48px;padding:12px 26px">Klaim Username</button>
           </div>
+          <p class="un-state" id="unBtnReason" role="status"></p>
           <p class="vf-note" id="unNote" style="margin-top:12px">Usernames live in the on-chain SakuraUsernameRegistry on Loop — availability is read from the registry itself, never guessed. Names are 3–20 characters: lowercase letters, numbers and underscores, unique per wallet. Changing your name later has a 30-day on-chain cooldown. Edits are staged: nothing is saved until you press Simpan Perubahan, and Batal discards them.</p>
         </div>
       </div>
 
       <div class="panel panel-claim" id="feesPanel">
         <div class="pf-fees-head">
-          <h3>Creator Fees</h3>
+          <h3 data-i18n="prof_fees">Creator Fees</h3>
           <button type="button" class="pf-tip-btn" data-act="fees-tip" aria-label="About creator fees" aria-expanded="false">?</button>
           <div class="pf-tip" id="feesTip" role="note">Fees go to the wallet that launched each token. The fee destination is chosen at launch and locked.</div>
         </div>
@@ -2950,7 +2959,7 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
       <!-- Layer: My Tokens -->
       <div class="pt-layer" id="pt-tokens">
       <div class="panel">
-        <h3 style="margin:0">My Tokens</h3>
+        <h3 style="margin:0" data-i18n="prof_tokens">My Tokens</h3>
         <div class="tbl-wrap uni-tbl"><div class="tbl-scroll"><div class="list-head" id="profTokensHead" style="display:none" aria-hidden="true"><span class="lh-coin">Coin</span><span class="lh-spark">Chart</span><span class="lh-num">Market cap</span><span class="lh-num lh-chg">Change 24h</span><span class="lh-ath">ATH</span><span class="lh-age">Age</span><span class="lh-num lh-liq">Liquidity</span><span class="lh-num lh-vol">Volume 24h</span><span class="lh-num lh-trades">Trades</span><span class="lh-num lh-holders">Holders</span></div><div class="pf-list" id="myTokensList"></div></div><div class="tbl-fade" aria-hidden="true"></div></div>
         <div id="myTokensEmpty" class="mini-empty" style="display:none">
           <p style="margin-top:14px">No tokens yet</p>
@@ -2966,7 +2975,7 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
       <!-- Layer: Holdings -->
       <div class="pt-layer" id="pt-holdings">
       <div class="panel">
-        <div class="pf-panel-head"><h3>Holdings</h3><span class="pf-total" id="holdingsTotalWrap" style="display:none">Total value<strong id="holdingsTotal"></strong></span></div>
+        <div class="pf-panel-head"><h3 data-i18n="prof_holdings">Holdings</h3><span class="pf-total" id="holdingsTotalWrap" style="display:none">Total value<strong id="holdingsTotal"></strong></span></div>
         <div class="tbl-wrap uni-tbl"><div class="tbl-scroll"><div class="list-head" id="profHoldingsHead" style="display:none" aria-hidden="true"><span class="lh-coin">Coin</span><span class="lh-spark">Chart</span><span class="lh-num">Market cap</span><span class="lh-num lh-chg">Change 24h</span><span class="lh-ath">ATH</span><span class="lh-age">Age</span><span class="lh-num lh-liq">Liquidity</span><span class="lh-num lh-vol">Volume 24h</span><span class="lh-num lh-trades">Trades</span><span class="lh-num lh-holders">Holders</span></div><div class="pf-list" id="holdingsList"></div></div><div class="tbl-fade" aria-hidden="true"></div></div>
         <div id="holdingsEmpty" class="mini-empty" style="display:none"><p>No holdings yet</p></div>
         <div id="holdingsFail" class="pf-fail-inline" style="display:none">
@@ -2979,7 +2988,7 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
       <!-- Layer: Activity -->
       <div class="pt-layer" id="pt-activity">
       <div class="panel">
-        <h3 style="margin:0">Activity</h3>
+        <h3 style="margin:0" data-i18n="prof_activity">Activity</h3>
         <div class="pf-list" id="activityList"></div>
         <div id="activityEmpty" class="mini-empty" style="display:none"><p>No activity yet</p></div>
         <div id="activityFail" class="pf-fail-inline" style="display:none">
@@ -2993,7 +3002,7 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
       <!-- Layer: Watchlist -->
       <div class="pt-layer" id="pt-watchlist">
       <div class="panel">
-        <h3 style="margin:0">Watchlist</h3>
+        <h3 style="margin:0" data-i18n="prof_watchlist">Watchlist</h3>
         <div class="tbl-wrap uni-tbl"><div class="tbl-scroll"><div class="list-head" id="profWatchHead" style="display:none" aria-hidden="true"><span class="lh-coin">Coin</span><span class="lh-spark">Chart</span><span class="lh-num">Market cap</span><span class="lh-num lh-chg">Change 24h</span><span class="lh-ath">ATH</span><span class="lh-age">Age</span><span class="lh-num lh-liq">Liquidity</span><span class="lh-num lh-vol">Volume 24h</span><span class="lh-num lh-trades">Trades</span><span class="lh-num lh-holders">Holders</span></div><div class="pf-list" id="watchList"></div></div><div class="tbl-fade" aria-hidden="true"></div></div>
         <div id="watchEmpty" class="mini-empty">
           <p style="margin-top:14px"><strong style="color:var(--ink)">No tokens starred yet</strong></p>
@@ -3005,9 +3014,9 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
       <!-- Layer: Settings -->
       <div class="pt-layer" id="pt-settings">
       <div class="set-wrap">
-        <div class="set-head"><h3>Settings</h3><p>Saved in this browser · applied right away</p></div>
+        <div class="set-head"><h3 data-i18n="prof_settings">Settings</h3><p data-i18n="set_saved">Saved in this browser · applied right away</p></div>
 
-        <div class="set-section-label">Account</div>
+        <div class="set-section-label" data-i18n="set_account">Account</div>
         <div class="set-card">
           <button type="button" class="set-row" data-act="goto-username" aria-label="Open username settings">
             <span class="set-un-ava" id="setUnAva"><span class="un-ava" aria-hidden="true">?</span></span>
@@ -3016,43 +3025,62 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
           </button>
         </div>
 
-        <div class="set-section-label">Appearance</div>
+        <div class="set-section-label" data-i18n="set_appearance">Appearance</div>
         <div class="set-card">
           <div class="set-row">
             <span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg></span>
-            <span class="set-main"><span class="set-label" id="setThemeLabel">Dark Mode</span><span class="set-sub" id="setThemeSub">Off</span></span>
+            <span class="set-main"><span class="set-label" id="setThemeLabel" data-i18n="set_dark">Dark Mode</span><span class="set-sub" id="setThemeSub">Off</span></span>
             <button type="button" class="set-toggle" id="setThemeToggle" data-act="toggle-theme" role="switch" aria-checked="false" aria-label="Dark Mode"></button>
           </div>
-          <div class="set-row is-disabled" aria-disabled="true">
-            <span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20Z"/></svg></span>
-            <span class="set-main"><span class="set-label">Language</span><span class="set-sub">More languages coming soon</span></span>
-            <span class="set-value">English<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+          <div class="set-row set-row-stack">
+            <div class="set-row-top">
+              <span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20Z"/></svg></span>
+              <span class="set-main"><span class="set-label" data-i18n="set_language">Language</span><span class="set-sub" data-i18n="set_language_sub">Interface language — applies right away</span></span>
+              <span class="set-value" id="setLangValue">English</span>
+            </div>
+            <div class="set-pills" id="setLangPills" role="group" aria-label="Language">
+              <button type="button" data-act="set-lang" data-lang="en" class="sel" aria-pressed="true">English</button>
+              <button type="button" data-act="set-lang" data-lang="id" aria-pressed="false">Bahasa Indonesia</button>
+              <button type="button" data-act="set-lang" data-lang="es" aria-pressed="false">Español</button>
+              <button type="button" data-act="set-lang" data-lang="zh" aria-pressed="false">中文</button>
+              <button type="button" data-act="set-lang" data-lang="ja" aria-pressed="false">日本語</button>
+              <button type="button" data-act="set-lang" data-lang="ko" aria-pressed="false">한국어</button>
+              <button type="button" data-act="set-lang" data-lang="pt" aria-pressed="false">Português</button>
+              <button type="button" data-act="set-lang" data-lang="ru" aria-pressed="false">Русский</button>
+            </div>
           </div>
-          <div class="set-row is-disabled" aria-disabled="true">
-            <span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5.5H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg></span>
-            <span class="set-main"><span class="set-label">Currency</span><span class="set-sub">All prices shown in USD</span></span>
-            <span class="set-value">USD</span>
+          <div class="set-row set-row-stack">
+            <div class="set-row-top">
+              <span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5.5H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg></span>
+              <span class="set-main"><span class="set-label" data-i18n="set_currency">Currency</span><span class="set-sub" id="setCurrencySub">All prices shown in USD</span></span>
+              <span class="set-value" id="setCurrencyValue">USD</span>
+            </div>
+            <div class="set-pills" id="setCurrencyPills" role="group" aria-label="Currency">
+              <button type="button" data-act="set-currency" data-cur="USD" class="sel" aria-pressed="true">USD</button>
+              <button type="button" data-act="set-currency" data-cur="LOOP" aria-pressed="false">LOOP</button>
+            </div>
+            <p class="set-cur-note" id="setCurrencyNote" data-i18n="set_currency_note">Display only — trade amounts and transactions always use the real pair asset.</p>
           </div>
         </div>
 
-        <div class="set-section-label">Trading</div>
+        <div class="set-section-label" data-i18n="set_trading">Trading</div>
         <div class="set-card">
           <div class="set-row">
             <span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
-            <span class="set-main"><span class="set-label">Notifications</span><span class="set-sub">In-app alerts in this browser</span></span>
+            <span class="set-main"><span class="set-label" data-i18n="set_notif">Notifications</span><span class="set-sub" data-i18n="set_notif_sub">In-app alerts in this browser</span></span>
             <button type="button" class="set-toggle on" id="setNotifToggle" data-act="toggle-notif" role="switch" aria-checked="true" aria-label="Notifications"></button>
           </div>
           <div class="set-row set-row-stack">
             <div class="set-row-top">
               <span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>
-              <span class="set-main"><span class="set-label" id="setSlipLabel">Default slippage</span><span class="set-sub">Pre-fills Buy / Sell · custom 0.1–50%</span></span>
+              <span class="set-main"><span class="set-label" id="setSlipLabel" data-i18n="set_slip">Default slippage</span><span class="set-sub" data-i18n="set_slip_sub">Pre-fills Buy / Sell · custom 0.1–50%</span></span>
             </div>
             <span class="set-pills slip-group" role="group" aria-labelledby="setSlipLabel"><button type="button" data-act="slip" data-slip="0.5">0.5%</button><button type="button" data-act="slip" data-slip="1" class="sel" aria-pressed="true">1%</button><button type="button" data-act="slip" data-slip="2">2%</button><button type="button" data-act="set-slip-custom" id="setSlipCustomBtn" aria-pressed="false">Custom</button><input class="slip-custom-input" id="setSlipCustomInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.0%" aria-label="Custom default slippage percent" style="display:none"/></span>
           </div>
           <div class="set-row set-row-stack">
             <div class="set-row-top">
               <span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg></span>
-              <span class="set-main"><span class="set-label" id="setTfLabel">Default chart timeframe</span><span class="set-sub">Charts open on this timeframe</span></span>
+              <span class="set-main"><span class="set-label" id="setTfLabel" data-i18n="set_tf">Default chart timeframe</span><span class="set-sub" data-i18n="set_tf_sub">Charts open on this timeframe</span></span>
             </div>
             <div class="set-seg" role="group" aria-labelledby="setTfLabel">
               <button type="button" data-act="set-tf" data-tf="1m" aria-pressed="false">1m</button>
@@ -3063,24 +3091,24 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
           </div>
         </div>
 
-        <div class="set-section-label">Support</div>
+        <div class="set-section-label" data-i18n="set_support">Support</div>
         <div class="set-card">
           <a class="set-row" href="docs.html" target="_blank" rel="noopener">
             <span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
-            <span class="set-main"><span class="set-label">Docs &amp; API</span><span class="set-sub">Guides, contracts &amp; API reference</span></span>
+            <span class="set-main"><span class="set-label" data-i18n="set_docs">Docs &amp; API</span><span class="set-sub" data-i18n="set_docs_sub">Guides, contracts &amp; API reference</span></span>
             <span class="set-value"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
           </a>
         </div>
 
-        <div class="set-section-label">Wallet</div>
+        <div class="set-section-label" data-i18n="set_wallet">Wallet</div>
         <div class="set-card">
           <button type="button" class="set-row set-disconnect" data-act="disconnect">
             <span class="set-ico set-ico-danger" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg></span>
-            <span class="set-main"><span class="set-label">Disconnect Wallet</span><span class="set-sub" id="settingsWalletAddr">Connected wallet</span></span>
+            <span class="set-main"><span class="set-label" data-i18n="set_disconnect">Disconnect Wallet</span><span class="set-sub" id="settingsWalletAddr">Connected wallet</span></span>
             <span class="set-value" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
           </button>
         </div>
-        <p class="set-foot">Slippage &amp; timeframe keep your saved defaults — change them here or per trade.</p>
+        <p class="set-foot" data-i18n="set_foot">Slippage &amp; timeframe keep your saved defaults — change them here or per trade.</p>
       </div>
       </div>
 
@@ -3092,7 +3120,7 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
 
   <!-- ================= PAGE 5: ANALYTICS ================= -->
   <div class="view" id="view-analytics">
-  <div class="wrap view-top"><button class="btn btn-ghost" data-act="view" data-view="launches">← Back to Launches</button></div>
+  <div class="wrap view-top"><button class="btn btn-ghost" data-act="view" data-view="launches" data-i18n="back_launches">← Back to Launches</button></div>
   <section class="section"><div class="wrap">
     <div class="sec-head" style="display:block"><h2 style="font-size:30px">Analytics<span class="ana-live" id="anaLive"><span class="livedot" aria-hidden="true"></span><span id="anaLiveText">Live on Loop</span></span></h2></div>
 
@@ -3188,7 +3216,7 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
   <!-- ================= PAGE 6: TOKEN DETAIL ================= -->
   <div class="view" id="view-detail">
   <div class="wrap detail-wrap">
-    <div class="d-back"><button class="btn btn-ghost" data-act="view" data-view="launches">‹ Launches</button></div>
+    <div class="d-back"><button class="btn btn-ghost" data-act="view" data-view="launches" data-i18n="back_short">‹ Launches</button></div>
     <section class="d-panel d-head-panel">
       <div class="d-head">
         <div class="tavatar d-avatar" id="dAvatar">S</div>
@@ -3284,11 +3312,11 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
 
     <section class="d-panel stats2-panel" aria-label="Token statistics">
       <div class="stats2-grid">
-        <div class="stat2-cell"><span class="s2-label">Market cap</span><span class="s2-val" id="dGridMcap"><span class="ana-skel"></span></span></div>
+        <div class="stat2-cell"><span class="s2-label" data-i18n="col_mcap">Market cap</span><span class="s2-val" id="dGridMcap"><span class="ana-skel"></span></span></div>
         <div class="stat2-cell" id="dStatLiqRow"><span class="s2-label" id="dStatLiqLabel">Liquidity</span><span class="s2-val" id="dStatLiq"><span class="ana-skel"></span></span></div>
-        <div class="stat2-cell" id="dStatHoldersTile"><span class="s2-label">Holders</span><span class="s2-val" id="dStatHolders"><span class="ana-skel"></span></span></div>
-        <div class="stat2-cell"><span class="s2-label">Volume 24h</span><span class="s2-val s-val-stack"><span id="dStatVol"><span class="ana-skel"></span></span><small class="s-sub" id="dStatVolSub"></small></span></div>
-        <div class="stat2-cell"><span class="s2-label">Trades</span><span class="s2-val" id="dStatTrades"><span class="ana-skel"></span></span></div>
+        <div class="stat2-cell" id="dStatHoldersTile"><span class="s2-label" data-i18n="col_holders">Holders</span><span class="s2-val" id="dStatHolders"><span class="ana-skel"></span></span></div>
+        <div class="stat2-cell"><span class="s2-label" data-i18n="col_vol">Volume 24h</span><span class="s2-val s-val-stack"><span id="dStatVol"><span class="ana-skel"></span></span><small class="s-sub" id="dStatVolSub"></small></span></div>
+        <div class="stat2-cell"><span class="s2-label" data-i18n="col_trades">Trades</span><span class="s2-val" id="dStatTrades"><span class="ana-skel"></span></span></div>
         <div class="stat2-cell"><span class="s2-label">Supply</span><span class="s2-val" id="dStatSupply">1B</span></div>
       </div>
       <button type="button" class="details-toggle" id="dDetailsToggle" data-act="details-toggle" aria-expanded="false">Details <span class="pf-chev" aria-hidden="true">▾</span></button>
@@ -3313,8 +3341,8 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
     <div class="d-grid">
       <section class="d-panel tabs-panel">
         <div class="d-tabs" role="tablist" aria-label="Token trades and holders">
-          <button class="d-tab active" data-act="dtab" data-dtab="trades" aria-pressed="true">Trades</button>
-          <button class="d-tab" data-act="dtab" data-dtab="holders" aria-pressed="false">Holders</button>
+          <button class="d-tab active" data-act="dtab" data-dtab="trades" aria-pressed="true" data-i18n="col_trades">Trades</button>
+          <button class="d-tab" data-act="dtab" data-dtab="holders" aria-pressed="false" data-i18n="col_holders">Holders</button>
           <span class="d-tab-total" id="dTradesTotal"></span>
         </div>
         <div id="dTradesWrap">
@@ -3365,7 +3393,7 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
           <p class="wallet-hint" id="migWalletHint">If the confirmation doesn’t appear, tap your wallet icon.</p>
         </div>
         <div id="tradeFormBody">
-        <div class="trade-toggle"><span class="tt-thumb" id="ttThumb" aria-hidden="true"></span><button id="btnBuy" class="active-buy" data-act="side" data-side="buy" aria-pressed="true">BUY</button><button id="btnSell" data-act="side" data-side="sell" aria-pressed="false">SELL</button></div>
+        <div class="trade-toggle"><span class="tt-thumb" id="ttThumb" aria-hidden="true"></span><button id="btnBuy" class="active-buy" data-act="side" data-side="buy" aria-pressed="true" data-i18n="detail_buy">BUY</button><button id="btnSell" data-act="side" data-side="sell" aria-pressed="false" data-i18n="detail_sell">SELL</button></div>
         <p id="liveBalanceLine" style="display:none;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 10px"></p>
         <label for="tradeAmount" style="font-weight:800;font-size:13px" id="tradeAmountLabel">Amount (LOOP)</label>
         <div class="amount-row"><input class="amount" id="tradeAmount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.10" aria-label="Trade amount"/><button type="button" class="btn-max" data-act="max-amt" aria-label="Use maximum available amount">MAX</button></div>
@@ -3420,14 +3448,14 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
   </div>
   <div class="sticky-trade" id="stickyTrade" aria-hidden="false">
     <span class="st-info"><small id="stTicker">—</small><strong id="stPrice">—</strong></span>
-    <button class="btn btn-sell" data-act="sticky-side" data-side="sell">Sell</button>
-    <button class="btn btn-primary" data-act="sticky-side" data-side="buy">Buy</button>
+    <button class="btn btn-sell" data-act="sticky-side" data-side="sell" data-i18n="word_sell">Sell</button>
+    <button class="btn btn-primary" data-act="sticky-side" data-side="buy" data-i18n="word_buy">Buy</button>
   </div>
   </div><!-- /view-detail -->
 
   <!-- ================= PAGE: PROMOTE ================= -->
   <div class="view" id="view-promote">
-  <div class="wrap view-top"><button class="btn btn-ghost" data-act="view" data-view="launches">← Back to Launches</button></div>
+  <div class="wrap view-top"><button class="btn btn-ghost" data-act="view" data-view="launches" data-i18n="back_launches">← Back to Launches</button></div>
   <section class="section" style="padding-top:16px"><div class="wrap">
     <div class="promo-wrap">
       <div class="sec-head" style="display:block"><h2 style="font-size:30px">Promote your token</h2><p>Buy the banner at the top of Launches. First paid, first shown.</p></div>
@@ -3530,11 +3558,11 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
 </div></footer>
 
 <nav class="bottomnav" aria-label="Page navigation">
-  <button data-nav="launches" class="active" data-act="view" data-view="launches"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3c1.8 2.4 1.8 5.4 0 7.8C10.2 8.4 10.2 5.4 12 3Z"/><path d="M21 8.5c-.6 3-3 4.8-6 4.8 0-3 2.4-4.8 6-4.8Z"/><path d="M19.5 18.5c-3 .6-5.9-.6-7.2-3 2.4-1.8 5.4-.6 7.2 3Z"/><path d="M4.5 18.5c3 .6 5.9-.6 7.2-3-2.4-1.8-5.4-.6-7.2 3Z"/><path d="M3 8.5c.6 3 3 4.8 6 4.8 0-3-2.4-4.8-6-4.8Z"/><circle cx="12" cy="13.5" r="1.6" fill="currentColor" stroke="none"/></svg>Launches</button>
-  <button data-nav="analytics" data-act="view" data-view="analytics"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Analytics</button>
-  <button data-nav="how-it-works" data-act="view" data-view="how-it-works"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>How It Works</button>
-  <button data-nav="create" data-act="view" data-view="create"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Create Token</button>
-  <button data-nav="profile" data-act="view" data-view="profile"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>Profile</button>
+  <button data-nav="launches" class="active" data-act="view" data-view="launches"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3c1.8 2.4 1.8 5.4 0 7.8C10.2 8.4 10.2 5.4 12 3Z"/><path d="M21 8.5c-.6 3-3 4.8-6 4.8 0-3 2.4-4.8 6-4.8Z"/><path d="M19.5 18.5c-3 .6-5.9-.6-7.2-3 2.4-1.8 5.4-.6 7.2 3Z"/><path d="M4.5 18.5c3 .6 5.9-.6 7.2-3-2.4-1.8-5.4-.6-7.2 3Z"/><path d="M3 8.5c.6 3 3 4.8 6 4.8 0-3-2.4-4.8-6-4.8Z"/><circle cx="12" cy="13.5" r="1.6" fill="currentColor" stroke="none"/></svg><span data-i18n="nav_launches">Launches</span></button>
+  <button data-nav="analytics" data-act="view" data-view="analytics"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg><span data-i18n="nav_analytics">Analytics</span></button>
+  <button data-nav="how-it-works" data-act="view" data-view="how-it-works"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg><span data-i18n="nav_how">How It Works</span></button>
+  <button data-nav="create" data-act="view" data-view="create"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="nav_create">Create Token</span></button>
+  <button data-nav="profile" data-act="view" data-view="profile"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span data-i18n="nav_profile">Profile</span></button>
 </nav>
 
 <!-- ===== PROMOTE REVIEW MODAL ===== -->
@@ -3646,9 +3674,9 @@ button.wid:hover .wid-name{color:var(--pf-check);text-decoration:underline}
     <label class="un-lab" for="logoUrl">Atau tautan gambar <span class="un-opt">(https / ipfs, maks 256 karakter)</span></label>
     <input class="logo-url" id="logoUrl" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="256" placeholder="https://… atau ipfs://…"/>
     <div class="un-avarow" style="margin-top:12px">
-      <button type="button" class="btn btn-ghost" data-act="logo-pick">Upload Gambar</button>
+      <label class="btn btn-ghost" for="logoFile">Upload Gambar</label>
       <button type="button" class="btn btn-ghost" data-act="logo-remove">Hapus Logo</button>
-      <input type="file" id="logoFile" accept="image/*" style="display:none"/>
+      <input type="file" id="logoFile" accept="image/*" class="file-visually-hidden"/>
     </div>
     <p class="un-state" id="logoState" role="status"></p>
     <div class="logo-prev" aria-label="Pratinjau tampilan di transaksi dan holders">
@@ -4397,6 +4425,7 @@ function paintRowSocials(key){
 }
 /* ----- Row stat fragments ----- */
 function usdCompact(loopN){
+  if(typeof dispCur==='function'&&dispCur()==='LOOP')return fmtCompactNum(loopN)+' LOOP';
   return (typeof LOOP_USD!=='undefined'&&LOOP_USD)?('$'+fmtCompactNum(loopN*LOOP_USD)):(fmtCompactNum(loopN)+' LOOP');
 }
 function prowVolHtml(t){
@@ -4928,7 +4957,7 @@ function toggleListPairPanel(force){
 function pickListPair(sym){
   listPairFilter=sym||'any';
   var lbl=document.getElementById('pairFilterLabel');
-  if(lbl)lbl.textContent='Pair: '+(listPairFilter==='any'?'Any':listPairFilter);
+  if(lbl)lbl.textContent=(typeof t==='function'?t('pair_label'):'Pair')+': '+(listPairFilter==='any'?(typeof t==='function'?t('any_word'):'Any'):listPairFilter);
   var panel=document.getElementById('pairFilterPanel');
   if(panel)panel.querySelectorAll('.pf-opt').forEach(function(o){o.classList.toggle('sel',o.getAttribute('data-sym')===listPairFilter)});
   toggleListPairPanel(false);
@@ -5846,6 +5875,8 @@ document.addEventListener('click',function(e){
    theme before first paint; everything else applies on change. */
 var SAKURA_SETTINGS_KEY='sakura-settings-v1';
 var SAKURA_TFS=['1m','5m','15m','1h'];
+var SAKURA_LANGS=[{code:'en',label:'English'},{code:'id',label:'Bahasa Indonesia'},{code:'es',label:'Español'},{code:'zh',label:'中文'},{code:'ja',label:'日本語'},{code:'ko',label:'한국어'},{code:'pt',label:'Português'},{code:'ru',label:'Русский'}];
+var SAKURA_LANG_MAP={}; SAKURA_LANGS.forEach(function(l){SAKURA_LANG_MAP[l.code]=l});
 function loadSakuraSettings(){
   var d={theme:null,slippage:1,chartTf:'5m',notifications:true,language:'en',currency:'USD'};
   try{
@@ -5855,13 +5886,72 @@ function loadSakuraSettings(){
     if(typeof s.slippage==='number'&&isFinite(s.slippage)&&s.slippage>=0.1&&s.slippage<=50)d.slippage=s.slippage;
     if(SAKURA_TFS.indexOf(s.chartTf)>-1)d.chartTf=s.chartTf;
     if(typeof s.notifications==='boolean')d.notifications=s.notifications;
-    if(s.language==='en')d.language=s.language;
-    if(s.currency==='USD')d.currency=s.currency;
+    if(SAKURA_LANG_MAP[s.language])d.language=s.language;
+    if(s.currency==='USD'||s.currency==='LOOP')d.currency=s.currency;
   }catch(e){}
   return d;
 }
 var sakuraSettings=loadSakuraSettings();
 function saveSakuraSettings(){try{localStorage.setItem(SAKURA_SETTINGS_KEY,JSON.stringify(sakuraSettings))}catch(e){}}
+var I18N={"en": {"nav_launches": "Launches", "nav_analytics": "Analytics", "nav_how": "How It Works", "nav_create": "Create Token", "nav_profile": "Profile", "hero_tag": "Launch, trade, and grow together on Loop Network.", "hero_launch": "Launch a Token", "hero_watch": "Watch Intro", "all_tokens": "All Tokens — Live on Loop", "search_ph": "Search name, ticker, or creator…", "sort_trending": "Trending", "sort_new": "New", "sort_oldest": "Oldest", "sort_vol24": "24h volume", "fee_all": "All types", "fee_wallet": "Fee wallet", "fee_holders": "Holder rewards", "fee_buyback": "Buyback & burn", "tab_all": "All", "tab_near": "Near graduation", "tab_graduated": "Graduated", "back_launches": "← Back to Launches", "back_short": "‹ Launches", "col_coin": "Coin", "col_chart": "Chart", "col_mcap": "Market cap", "col_change": "Change 24h", "col_ath": "ATH", "col_age": "Age", "col_liq": "Liquidity", "col_vol": "Volume 24h", "col_trades": "Trades", "col_holders": "Holders", "prof_overview": "Overview", "prof_tokens": "My Tokens", "prof_holdings": "Holdings", "prof_activity": "Activity", "prof_watchlist": "Watchlist", "prof_settings": "Settings", "prof_fees": "Creator Fees", "set_saved": "Saved in this browser · applied right away", "set_account": "Account", "set_appearance": "Appearance", "set_trading": "Trading", "set_support": "Support", "set_wallet": "Wallet", "set_dark": "Dark Mode", "set_on": "On", "set_off": "Off", "set_language": "Language", "set_language_sub": "Interface language — applies right away", "set_currency": "Currency", "set_currency_sub_usd": "All prices shown in USD", "set_currency_sub_loop": "All prices shown in LOOP", "set_currency_note": "Display only — trade amounts and transactions always use the real pair asset.", "set_notif": "Notifications", "set_notif_sub": "In-app alerts in this browser", "set_slip": "Default slippage", "set_slip_sub": "Pre-fills Buy / Sell · custom 0.1–50%", "set_tf": "Default chart timeframe", "set_tf_sub": "Charts open on this timeframe", "set_docs": "Docs & API", "set_docs_sub": "Guides, contracts & API reference", "set_disconnect": "Disconnect Wallet", "set_foot": "Slippage & timeframe keep your saved defaults — change them here or per trade.", "set_claim": "Claim username", "set_claim_sub": "Pick a unique @name for your wallet", "set_tap_edit": "Tap to edit username, bio or logo", "set_edit": "Edit", "set_claim_action": "Claim", "create_title": "Create Your Token", "create_sub": "Two steps: name your token, then set its economics.", "create_step1": "Give it a name and a face.", "create_step2": "Choose what it trades against.", "create_continue": "Continue →", "detail_buy": "BUY", "detail_sell": "SELL", "word_buy": "Buy", "word_sell": "Sell", "pair_label": "Pair", "any_word": "Any"}, "id": {"nav_launches": "Peluncuran", "nav_analytics": "Analitik", "nav_how": "Cara Kerja", "nav_create": "Buat Token", "nav_profile": "Profil", "hero_tag": "Luncurkan, perdagangkan, dan tumbuh bersama di Loop Network.", "hero_launch": "Luncurkan Token", "hero_watch": "Tonton Intro", "all_tokens": "Semua Token — Live di Loop", "search_ph": "Cari nama, ticker, atau kreator…", "sort_trending": "Trending", "sort_new": "Baru", "sort_oldest": "Terlama", "sort_vol24": "Volume 24j", "fee_all": "Semua tipe", "fee_wallet": "Dompet fee", "fee_holders": "Hadiah holder", "fee_buyback": "Buyback & burn", "tab_all": "Semua", "tab_near": "Mendekati graduasi", "tab_graduated": "Sudah graduasi", "back_launches": "← Kembali ke Peluncuran", "back_short": "‹ Peluncuran", "col_coin": "Koin", "col_chart": "Grafik", "col_mcap": "Kapitalisasi pasar", "col_change": "Perubahan 24j", "col_ath": "ATH", "col_age": "Umur", "col_liq": "Likuiditas", "col_vol": "Volume 24j", "col_trades": "Transaksi", "col_holders": "Holder", "prof_overview": "Ringkasan", "prof_tokens": "Token Saya", "prof_holdings": "Kepemilikan", "prof_activity": "Aktivitas", "prof_watchlist": "Watchlist", "prof_settings": "Pengaturan", "prof_fees": "Fee Kreator", "set_saved": "Tersimpan di browser ini · langsung berlaku", "set_account": "Akun", "set_appearance": "Tampilan", "set_trading": "Trading", "set_support": "Dukungan", "set_wallet": "Dompet", "set_dark": "Mode Gelap", "set_on": "Nyala", "set_off": "Mati", "set_language": "Bahasa", "set_language_sub": "Bahasa antarmuka — langsung berlaku", "set_currency": "Mata Uang", "set_currency_sub_usd": "Semua harga ditampilkan dalam USD", "set_currency_sub_loop": "Semua harga ditampilkan dalam LOOP", "set_currency_note": "Hanya tampilan — jumlah trading dan transaksi selalu memakai aset pair yang sebenarnya.", "set_notif": "Notifikasi", "set_notif_sub": "Peringatan dalam aplikasi di browser ini", "set_slip": "Slippage bawaan", "set_slip_sub": "Mengisi awal Beli / Jual · kustom 0,1–50%", "set_tf": "Timeframe grafik bawaan", "set_tf_sub": "Grafik dibuka pada timeframe ini", "set_docs": "Docs & API", "set_docs_sub": "Panduan, kontrak & referensi API", "set_disconnect": "Putuskan Dompet", "set_foot": "Slippage & timeframe memakai bawaan tersimpanmu — ubah di sini atau per transaksi.", "set_claim": "Klaim username", "set_claim_sub": "Pilih @name unik untuk dompetmu", "set_tap_edit": "Ketuk untuk mengubah username, bio, atau logo", "set_edit": "Ubah", "set_claim_action": "Klaim", "create_title": "Buat Tokenmu", "create_sub": "Dua langkah: beri nama tokenmu, lalu atur ekonominya.", "create_step1": "Beri nama dan wajah.", "create_step2": "Pilih pasangan perdagangannya.", "create_continue": "Lanjut →", "detail_buy": "BELI", "detail_sell": "JUAL", "word_buy": "Beli", "word_sell": "Jual", "pair_label": "Pair", "any_word": "Semua"}, "es": {"nav_launches": "Lanzamientos", "nav_analytics": "Analítica", "nav_how": "Cómo funciona", "nav_create": "Crear token", "nav_profile": "Perfil", "hero_tag": "Lanza, opera y crece junto a otros en Loop Network.", "hero_launch": "Lanzar un token", "hero_watch": "Ver intro", "all_tokens": "Todos los tokens — En vivo en Loop", "search_ph": "Buscar nombre, ticker o creador…", "sort_trending": "Tendencia", "sort_new": "Nuevos", "sort_oldest": "Más antiguos", "sort_vol24": "Volumen 24 h", "fee_all": "Todos los tipos", "fee_wallet": "Billetera de comisiones", "fee_holders": "Recompensas a holders", "fee_buyback": "Recompra y quema", "tab_all": "Todos", "tab_near": "Cerca de graduarse", "tab_graduated": "Graduados", "back_launches": "← Volver a Lanzamientos", "back_short": "‹ Lanzamientos", "col_coin": "Moneda", "col_chart": "Gráfico", "col_mcap": "Capitalización", "col_change": "Cambio 24 h", "col_ath": "ATH", "col_age": "Edad", "col_liq": "Liquidez", "col_vol": "Volumen 24 h", "col_trades": "Operaciones", "col_holders": "Holders", "prof_overview": "Resumen", "prof_tokens": "Mis tokens", "prof_holdings": "Tenencias", "prof_activity": "Actividad", "prof_watchlist": "Favoritos", "prof_settings": "Ajustes", "prof_fees": "Comisiones del creador", "set_saved": "Guardado en este navegador · se aplica al instante", "set_account": "Cuenta", "set_appearance": "Apariencia", "set_trading": "Trading", "set_support": "Soporte", "set_wallet": "Billetera", "set_dark": "Modo oscuro", "set_on": "Activado", "set_off": "Desactivado", "set_language": "Idioma", "set_language_sub": "Idioma de la interfaz — se aplica al instante", "set_currency": "Moneda", "set_currency_sub_usd": "Todos los precios en USD", "set_currency_sub_loop": "Todos los precios en LOOP", "set_currency_note": "Solo visualización — los importes de operación y las transacciones siempre usan el activo del par real.", "set_notif": "Notificaciones", "set_notif_sub": "Alertas dentro de la app en este navegador", "set_slip": "Deslizamiento predeterminado", "set_slip_sub": "Prellena Comprar / Vender · personalizado 0,1–50%", "set_tf": "Marco temporal predeterminado", "set_tf_sub": "Los gráficos se abren en este marco", "set_docs": "Docs y API", "set_docs_sub": "Guías, contratos y referencia de API", "set_disconnect": "Desconectar billetera", "set_foot": "El deslizamiento y el marco temporal conservan tus valores guardados — cámbialos aquí o por operación.", "set_claim": "Reclamar nombre de usuario", "set_claim_sub": "Elige un @nombre único para tu billetera", "set_tap_edit": "Toca para editar nombre, bio o logo", "set_edit": "Editar", "set_claim_action": "Reclamar", "create_title": "Crea tu token", "create_sub": "Dos pasos: nombra tu token y luego define su economía.", "create_step1": "Dale un nombre y una imagen.", "create_step2": "Elige contra qué opera.", "create_continue": "Continuar →", "detail_buy": "COMPRAR", "detail_sell": "VENDER", "word_buy": "Comprar", "word_sell": "Vender", "pair_label": "Par", "any_word": "Cualquiera"}, "zh": {"nav_launches": "发布", "nav_analytics": "分析", "nav_how": "运作方式", "nav_create": "创建代币", "nav_profile": "个人资料", "hero_tag": "在 Loop Network 上一起发布、交易和成长。", "hero_launch": "发布代币", "hero_watch": "观看介绍", "all_tokens": "全部代币 — Loop 实时", "search_ph": "搜索名称、代码或创建者…", "sort_trending": "热门", "sort_new": "最新", "sort_oldest": "最早", "sort_vol24": "24 小时成交量", "fee_all": "全部类型", "fee_wallet": "手续费钱包", "fee_holders": "持有人奖励", "fee_buyback": "回购并销毁", "tab_all": "全部", "tab_near": "接近毕业", "tab_graduated": "已毕业", "back_launches": "← 返回发布", "back_short": "‹ 发布", "col_coin": "代币", "col_chart": "图表", "col_mcap": "市值", "col_change": "24 小时变化", "col_ath": "历史最高", "col_age": "年龄", "col_liq": "流动性", "col_vol": "24 小时成交量", "col_trades": "交易笔数", "col_holders": "持有人", "prof_overview": "概览", "prof_tokens": "我的代币", "prof_holdings": "持仓", "prof_activity": "活动", "prof_watchlist": "关注列表", "prof_settings": "设置", "prof_fees": "创建者手续费", "set_saved": "保存在此浏览器中 · 立即生效", "set_account": "账户", "set_appearance": "外观", "set_trading": "交易", "set_support": "支持", "set_wallet": "钱包", "set_dark": "深色模式", "set_on": "开", "set_off": "关", "set_language": "语言", "set_language_sub": "界面语言 — 立即生效", "set_currency": "货币", "set_currency_sub_usd": "所有价格以 USD 显示", "set_currency_sub_loop": "所有价格以 LOOP 显示", "set_currency_note": "仅影响显示 — 交易金额和链上交易始终使用真实的交易对资产。", "set_notif": "通知", "set_notif_sub": "此浏览器中的应用内提醒", "set_slip": "默认滑点", "set_slip_sub": "预填买入 / 卖出 · 自定义 0.1–50%", "set_tf": "默认图表周期", "set_tf_sub": "图表以此周期打开", "set_docs": "文档与 API", "set_docs_sub": "指南、合约与 API 参考", "set_disconnect": "断开钱包", "set_foot": "滑点和周期保留你保存的默认值 — 可在此处或每笔交易中更改。", "set_claim": "领取用户名", "set_claim_sub": "为你的钱包选择唯一的 @名称", "set_tap_edit": "点按以编辑用户名、简介或标志", "set_edit": "编辑", "set_claim_action": "领取", "create_title": "创建你的代币", "create_sub": "两步：为代币命名，然后设置其经济模型。", "create_step1": "给它一个名字和形象。", "create_step2": "选择它的交易对。", "create_continue": "继续 →", "detail_buy": "买入", "detail_sell": "卖出", "word_buy": "买入", "word_sell": "卖出", "pair_label": "交易对", "any_word": "任意"}, "ja": {"nav_launches": "ローンチ", "nav_analytics": "分析", "nav_how": "仕組み", "nav_create": "トークン作成", "nav_profile": "プロフィール", "hero_tag": "Loop Networkで一緒にローンチ、取引、成長しよう。", "hero_launch": "トークンをローンチ", "hero_watch": "紹介動画を見る", "all_tokens": "全トークン — Loopでライブ", "search_ph": "名前、ティッカー、作成者で検索…", "sort_trending": "トレンド", "sort_new": "新着", "sort_oldest": "古い順", "sort_vol24": "24時間出来高", "fee_all": "全タイプ", "fee_wallet": "手数料ウォレット", "fee_holders": "ホルダー報酬", "fee_buyback": "バイバック＆バーン", "tab_all": "すべて", "tab_near": "卒業間近", "tab_graduated": "卒業済み", "back_launches": "← ローンチに戻る", "back_short": "‹ ローンチ", "col_coin": "コイン", "col_chart": "チャート", "col_mcap": "時価総額", "col_change": "24時間変動", "col_ath": "ATH", "col_age": "経過時間", "col_liq": "流動性", "col_vol": "24時間出来高", "col_trades": "取引数", "col_holders": "ホルダー", "prof_overview": "概要", "prof_tokens": "マイ トークン", "prof_holdings": "保有", "prof_activity": "アクティビティ", "prof_watchlist": "ウォッチリスト", "prof_settings": "設定", "prof_fees": "クリエイター手数料", "set_saved": "このブラウザに保存 · すぐに適用", "set_account": "アカウント", "set_appearance": "外観", "set_trading": "取引", "set_support": "サポート", "set_wallet": "ウォレット", "set_dark": "ダークモード", "set_on": "オン", "set_off": "オフ", "set_language": "言語", "set_language_sub": "表示言語 — すぐに適用", "set_currency": "通貨", "set_currency_sub_usd": "すべての価格をUSDで表示", "set_currency_sub_loop": "すべての価格をLOOPで表示", "set_currency_note": "表示のみ — 取引金額とトランザクションは常に実際のペア資産を使います。", "set_notif": "通知", "set_notif_sub": "このブラウザ内のアプリ内アラート", "set_slip": "デフォルト スリッページ", "set_slip_sub": "買い / 売りに事前入力 · カスタム 0.1–50%", "set_tf": "デフォルトのチャート時間足", "set_tf_sub": "チャートはこの時間足で開きます", "set_docs": "ドキュメント & API", "set_docs_sub": "ガイド、コントラクト、APIリファレンス", "set_disconnect": "ウォレットを切断", "set_foot": "スリッページと時間足は保存したデフォルトを保持します — ここか取引ごとに変更できます。", "set_claim": "ユーザー名を取得", "set_claim_sub": "ウォレット用の固有の @名前を選んでください", "set_tap_edit": "タップしてユーザー名、自己紹介、ロゴを編集", "set_edit": "編集", "set_claim_action": "取得", "create_title": "トークンを作成", "create_sub": "2ステップ：トークンに名前を付け、経済設計を設定します。", "create_step1": "名前と顔を与えましょう。", "create_step2": "取引ペアを選びましょう。", "create_continue": "続ける →", "detail_buy": "買い", "detail_sell": "売り", "word_buy": "買い", "word_sell": "売り", "pair_label": "ペア", "any_word": "すべて"}, "ko": {"nav_launches": "런치", "nav_analytics": "분석", "nav_how": "작동 방식", "nav_create": "토큰 만들기", "nav_profile": "프로필", "hero_tag": "Loop Network에서 함께 런치하고, 거래하고, 성장하세요.", "hero_launch": "토큰 런치", "hero_watch": "소개 영상 보기", "all_tokens": "모든 토큰 — Loop 라이브", "search_ph": "이름, 티커 또는 만든 사람 검색…", "sort_trending": "트렌딩", "sort_new": "최신", "sort_oldest": "오래된 순", "sort_vol24": "24시간 거래량", "fee_all": "모든 유형", "fee_wallet": "수수료 지갑", "fee_holders": "홀더 보상", "fee_buyback": "바이백 & 소각", "tab_all": "전체", "tab_near": "졸업 임박", "tab_graduated": "졸업 완료", "back_launches": "← 런치로 돌아가기", "back_short": "‹ 런치", "col_coin": "코인", "col_chart": "차트", "col_mcap": "시가총액", "col_change": "24시간 변동", "col_ath": "ATH", "col_age": "경과", "col_liq": "유동성", "col_vol": "24시간 거래량", "col_trades": "거래 수", "col_holders": "홀더", "prof_overview": "개요", "prof_tokens": "내 토큰", "prof_holdings": "보유 자산", "prof_activity": "활동", "prof_watchlist": "관심 목록", "prof_settings": "설정", "prof_fees": "크리에이터 수수료", "set_saved": "이 브라우저에 저장됨 · 즉시 적용", "set_account": "계정", "set_appearance": "모양", "set_trading": "거래", "set_support": "지원", "set_wallet": "지갑", "set_dark": "다크 모드", "set_on": "켬", "set_off": "끔", "set_language": "언어", "set_language_sub": "인터페이스 언어 — 즉시 적용", "set_currency": "통화", "set_currency_sub_usd": "모든 가격이 USD로 표시됩니다", "set_currency_sub_loop": "모든 가격이 LOOP로 표시됩니다", "set_currency_note": "표시 전용 — 거래 금액과 트랜잭션은 항상 실제 페어 자산을 사용합니다.", "set_notif": "알림", "set_notif_sub": "이 브라우저의 인앱 알림", "set_slip": "기본 슬리피지", "set_slip_sub": "매수 / 매도에 미리 입력 · 사용자 지정 0.1–50%", "set_tf": "기본 차트 시간대", "set_tf_sub": "차트가 이 시간대로 열립니다", "set_docs": "문서 & API", "set_docs_sub": "가이드, 컨트랙트 & API 참조", "set_disconnect": "지갑 연결 해제", "set_foot": "슬리피지와 시간대는 저장된 기본값을 유지합니다 — 여기나 거래마다 변경하세요.", "set_claim": "사용자 이름 선점", "set_claim_sub": "지갑용 고유한 @이름을 선택하세요", "set_tap_edit": "탭하여 사용자 이름, 소개 또는 로고 편집", "set_edit": "편집", "set_claim_action": "선점", "create_title": "토큰 만들기", "create_sub": "두 단계: 토큰 이름을 정하고 경제 구조를 설정합니다.", "create_step1": "이름과 얼굴을 지어주세요.", "create_step2": "거래 페어를 선택하세요.", "create_continue": "계속 →", "detail_buy": "매수", "detail_sell": "매도", "word_buy": "매수", "word_sell": "매도", "pair_label": "페어", "any_word": "전체"}, "pt": {"nav_launches": "Lançamentos", "nav_analytics": "Análises", "nav_how": "Como funciona", "nav_create": "Criar token", "nav_profile": "Perfil", "hero_tag": "Lance, negocie e cresça junto na Loop Network.", "hero_launch": "Lançar um token", "hero_watch": "Ver introdução", "all_tokens": "Todos os tokens — Ao vivo na Loop", "search_ph": "Buscar nome, ticker ou criador…", "sort_trending": "Em alta", "sort_new": "Novos", "sort_oldest": "Mais antigos", "sort_vol24": "Volume 24h", "fee_all": "Todos os tipos", "fee_wallet": "Carteira de taxas", "fee_holders": "Recompensas a holders", "fee_buyback": "Recompra e queima", "tab_all": "Todos", "tab_near": "Perto de graduar", "tab_graduated": "Graduados", "back_launches": "← Voltar a Lançamentos", "back_short": "‹ Lançamentos", "col_coin": "Moeda", "col_chart": "Gráfico", "col_mcap": "Capitalização", "col_change": "Variação 24h", "col_ath": "ATH", "col_age": "Idade", "col_liq": "Liquidez", "col_vol": "Volume 24h", "col_trades": "Negociações", "col_holders": "Holders", "prof_overview": "Visão geral", "prof_tokens": "Meus tokens", "prof_holdings": "Posições", "prof_activity": "Atividade", "prof_watchlist": "Favoritos", "prof_settings": "Configurações", "prof_fees": "Taxas do criador", "set_saved": "Salvo neste navegador · aplicado na hora", "set_account": "Conta", "set_appearance": "Aparência", "set_trading": "Negociação", "set_support": "Suporte", "set_wallet": "Carteira", "set_dark": "Modo escuro", "set_on": "Ligado", "set_off": "Desligado", "set_language": "Idioma", "set_language_sub": "Idioma da interface — aplicado na hora", "set_currency": "Moeda", "set_currency_sub_usd": "Todos os preços em USD", "set_currency_sub_loop": "Todos os preços em LOOP", "set_currency_note": "Somente exibição — valores de negociação e transações sempre usam o ativo real do par.", "set_notif": "Notificações", "set_notif_sub": "Alertas no app neste navegador", "set_slip": "Slippage padrão", "set_slip_sub": "Preenche Comprar / Vender · personalizado 0,1–50%", "set_tf": "Período gráfico padrão", "set_tf_sub": "Os gráficos abrem neste período", "set_docs": "Docs & API", "set_docs_sub": "Guias, contratos e referência de API", "set_disconnect": "Desconectar carteira", "set_foot": "Slippage e período mantêm seus padrões salvos — altere aqui ou por negociação.", "set_claim": "Reivindicar nome de usuário", "set_claim_sub": "Escolha um @nome único para sua carteira", "set_tap_edit": "Toque para editar nome, bio ou logo", "set_edit": "Editar", "set_claim_action": "Reivindicar", "create_title": "Crie seu token", "create_sub": "Dois passos: nomeie seu token e defina sua economia.", "create_step1": "Dê a ele um nome e um rosto.", "create_step2": "Escolha contra o que ele negocia.", "create_continue": "Continuar →", "detail_buy": "COMPRAR", "detail_sell": "VENDER", "word_buy": "Comprar", "word_sell": "Vender", "pair_label": "Par", "any_word": "Qualquer"}, "ru": {"nav_launches": "Запуски", "nav_analytics": "Аналитика", "nav_how": "Как это работает", "nav_create": "Создать токен", "nav_profile": "Профиль", "hero_tag": "Запускайте, торгуйте и растите вместе в Loop Network.", "hero_launch": "Запустить токен", "hero_watch": "Смотреть интро", "all_tokens": "Все токены — в эфире на Loop", "search_ph": "Поиск по названию, тикеру или создателю…", "sort_trending": "В тренде", "sort_new": "Новые", "sort_oldest": "Сначала старые", "sort_vol24": "Объём 24ч", "fee_all": "Все типы", "fee_wallet": "Кошелёк комиссий", "fee_holders": "Награды холдерам", "fee_buyback": "Выкуп и сжигание", "tab_all": "Все", "tab_near": "Близко к выпуску", "tab_graduated": "Выпущенные", "back_launches": "← Назад к запускам", "back_short": "‹ Запуски", "col_coin": "Монета", "col_chart": "График", "col_mcap": "Капитализация", "col_change": "Изм. 24ч", "col_ath": "ATH", "col_age": "Возраст", "col_liq": "Ликвидность", "col_vol": "Объём 24ч", "col_trades": "Сделки", "col_holders": "Холдеры", "prof_overview": "Обзор", "prof_tokens": "Мои токены", "prof_holdings": "Активы", "prof_activity": "Активность", "prof_watchlist": "Избранное", "prof_settings": "Настройки", "prof_fees": "Комиссии создателя", "set_saved": "Сохраняется в этом браузере · применяется сразу", "set_account": "Аккаунт", "set_appearance": "Внешний вид", "set_trading": "Торговля", "set_support": "Поддержка", "set_wallet": "Кошелёк", "set_dark": "Тёмная тема", "set_on": "Вкл", "set_off": "Выкл", "set_language": "Язык", "set_language_sub": "Язык интерфейса — применяется сразу", "set_currency": "Валюта", "set_currency_sub_usd": "Все цены в USD", "set_currency_sub_loop": "Все цены в LOOP", "set_currency_note": "Только отображение — суммы сделок и транзакции всегда используют реальный актив пары.", "set_notif": "Уведомления", "set_notif_sub": "Оповещения в приложении в этом браузере", "set_slip": "Проскальзывание по умолчанию", "set_slip_sub": "Подставляет в Покупку / Продажу · своё 0,1–50%", "set_tf": "Таймфрейм графика по умолчанию", "set_tf_sub": "Графики открываются на этом таймфрейме", "set_docs": "Документация и API", "set_docs_sub": "Гайды, контракты и справочник API", "set_disconnect": "Отключить кошелёк", "set_foot": "Проскальзывание и таймфрейм сохраняют ваши значения — меняйте здесь или для каждой сделки.", "set_claim": "Занять имя пользователя", "set_claim_sub": "Выберите уникальное @имя для кошелька", "set_tap_edit": "Нажмите, чтобы изменить имя, био или логотип", "set_edit": "Изменить", "set_claim_action": "Занять", "create_title": "Создайте свой токен", "create_sub": "Два шага: назовите токен, затем настройте его экономику.", "create_step1": "Дайте ему имя и лицо.", "create_step2": "Выберите, против чего он торгуется.", "create_continue": "Далее →", "detail_buy": "КУПИТЬ", "detail_sell": "ПРОДАТЬ", "word_buy": "Купить", "word_sell": "Продать", "pair_label": "Пара", "any_word": "Любая"}};
+function t(k){var L=I18N[sakuraSettings.language]||I18N.en;var v=L[k];if(v==null)v=I18N.en[k];return v==null?k:v}
+function setI18nText(elm,val){
+  if(!elm)return;
+  var hasEl=false,i;
+  for(i=0;i<elm.childNodes.length;i++)if(elm.childNodes[i].nodeType===1){hasEl=true;break}
+  if(!hasEl){if(elm.textContent!==val)elm.textContent=val;return}
+  var last=null;
+  for(i=0;i<elm.childNodes.length;i++){var n=elm.childNodes[i];if(n.nodeType===3&&n.nodeValue.trim())last=n}
+  if(last&&last.nodeValue!==val)last.nodeValue=val;
+}
+function applyI18n(){
+  try{document.documentElement.setAttribute('lang',sakuraSettings.language==='zh'?'zh-CN':sakuraSettings.language)}catch(e){}
+  document.querySelectorAll('[data-i18n]').forEach(function(elm){setI18nText(elm,t(elm.getAttribute('data-i18n')))});
+  document.querySelectorAll('[data-i18n-ph]').forEach(function(elm){elm.setAttribute('placeholder',t(elm.getAttribute('data-i18n-ph')))});
+  var keys=['col_coin','col_chart','col_mcap','col_change','col_ath','col_age','col_liq','col_vol','col_trades','col_holders'];
+  document.querySelectorAll('.list-head').forEach(function(h){var kids=h.children;for(var i=0;i<kids.length&&i<keys.length;i++){var tx=t(keys[i]);if(kids[i].textContent!==tx)kids[i].textContent=tx}});
+  var pfl=document.getElementById('pairFilterLabel');
+  if(pfl&&typeof listPairFilter!=='undefined')pfl.textContent=t('pair_label')+': '+(listPairFilter==='any'?t('any_word'):listPairFilter);
+  document.querySelectorAll('[data-act="set-lang"]').forEach(function(b){
+    var on=b.getAttribute('data-lang')===sakuraSettings.language;
+    b.classList.toggle('sel',on); b.setAttribute('aria-pressed',on?'true':'false');
+  });
+  var lv=document.getElementById('setLangValue'); if(lv&&SAKURA_LANG_MAP[sakuraSettings.language])lv.textContent=SAKURA_LANG_MAP[sakuraSettings.language].label;
+  document.querySelectorAll('[data-act="set-currency"]').forEach(function(b){
+    var on=b.getAttribute('data-cur')===sakuraSettings.currency;
+    b.classList.toggle('sel',on); b.setAttribute('aria-pressed',on?'true':'false');
+  });
+  var cv=document.getElementById('setCurrencyValue'); if(cv)cv.textContent=sakuraSettings.currency;
+  var csu=document.getElementById('setCurrencySub'); if(csu)csu.textContent=sakuraSettings.currency==='LOOP'?t('set_currency_sub_loop'):t('set_currency_sub_usd');
+  var cno=document.getElementById('setCurrencyNote');
+  if(cno)cno.textContent=t('set_currency_note')+((sakuraSettings.currency==='LOOP'&&typeof LOOP_USD!=='undefined'&&LOOP_USD)?' · 1 LOOP \u2248 $'+Number(LOOP_USD).toLocaleString('en-US',{maximumFractionDigits:6}):'');
+  if(typeof syncSettingsUsername==='function'){try{syncSettingsUsername()}catch(e){}}
+}
+function repaintDisplayPrices(){
+  try{if(typeof renderLiveTokens==='function')renderLiveTokens()}catch(e){}
+  try{if(typeof renderTokens==='function')renderTokens()}catch(e){}
+  try{if(typeof renderLiveAnalytics==='function')renderLiveAnalytics()}catch(e){}
+  try{if(typeof renderProfAll==='function')renderProfAll()}catch(e){}
+  try{
+    if(typeof detailMode!=='undefined'&&detailMode==='live'&&typeof currentLive!=='undefined'&&currentLive&&typeof paintLiveDetail==='function'){
+      paintLiveDetail(currentLive);
+      if(typeof chartCandles!=='undefined'&&chartCandles.length&&typeof drawCandles==='function')drawCandles(currentLive);
+    }
+  }catch(e){}
+}
+function setLanguage(code){
+  if(!SAKURA_LANG_MAP[code])return;
+  sakuraSettings.language=code; saveSakuraSettings();
+  applyI18n(); syncSettingsUI();
+  try{if(typeof renderTokens==='function')renderTokens()}catch(e){}
+  toast(SAKURA_LANG_MAP[code].label);
+}
+function setCurrency(cur){
+  if(cur!=='USD'&&cur!=='LOOP')return;
+  sakuraSettings.currency=cur; saveSakuraSettings();
+  applyI18n(); syncSettingsUI(); repaintDisplayPrices();
+  toast(cur==='LOOP'?t('set_currency_sub_loop'):t('set_currency_sub_usd'));
+}
 function currentTheme(){return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'}
 function applyTheme(t,quiet){
   if(t!=='dark'&&t!=='light')return;
@@ -5891,7 +5981,7 @@ function syncSettingsUI(){
   });
   var tt=document.getElementById('setThemeToggle');
   if(tt){var dark=theme==='dark'; tt.classList.toggle('on',dark); tt.setAttribute('aria-checked',dark?'true':'false')}
-  var tsub=document.getElementById('setThemeSub'); if(tsub)tsub.textContent=theme==='dark'?'On':'Off';
+  var tsub=document.getElementById('setThemeSub'); if(tsub)tsub.textContent=theme==='dark'?t('set_on'):t('set_off');
   var nt=document.getElementById('setNotifToggle');
   if(nt){var non=sakuraSettings.notifications!==false; nt.classList.toggle('on',non); nt.setAttribute('aria-checked',non?'true':'false')}
   if(typeof syncSettingsUsername==='function'){try{syncSettingsUsername()}catch(e){}}
@@ -5930,6 +6020,7 @@ function closeSetSlipCustom(){
 function toggleTheme(){
   applyTheme(currentTheme()==='dark'?'light':'dark');
 }
+try{applyI18n(); syncSettingsUI()}catch(e){}
 /* ===== Wallet modal ===== */
 function openWallet(){document.getElementById('walletModal').classList.add('open');document.getElementById('walletList').style.display='block';document.getElementById('wmConnecting').classList.remove('show');document.body.style.overflow='hidden'}
 function closeWallet(){document.getElementById('walletModal').classList.remove('open');document.body.style.overflow=''}
@@ -6334,6 +6425,8 @@ document.addEventListener('click',function(e){
     else if(act==='set-theme')applyTheme(el.getAttribute('data-val'));
     else if(act==='toggle-theme')toggleTheme();
     else if(act==='toggle-notif')setNotifications(sakuraSettings.notifications===false);
+    else if(act==='set-lang')setLanguage(el.getAttribute('data-lang'));
+    else if(act==='set-currency')setCurrency(el.getAttribute('data-cur'));
     else if(act==='goto-username')gotoUsernameFromSettings();
     else if(act==='set-slip-custom')openSetSlipCustom();
     else if(act==='set-tf')setDefaultTf(el.getAttribute('data-tf'));
@@ -8113,7 +8206,32 @@ function fmtPriceEth(wei){try{return fmtPriceNum(Number(unitsToDecimalStr(wei,18
    never invented. Amounts that ARE LOOP (trade sizes, reserves,
    balances, claimable fees, buy/sell) stay in LOOP regardless. */
 var LOOP_USD=null, loopUsdAt=0, loopUsdBusy=false;
-function fmtUsdMcap(v){
+/* ===== Display currency (Settings: USD / LOOP) ==================
+   sakuraSettings.currency chooses the DISPLAY denomination only.
+   USD values convert to LOOP through the live LOOP_USD peg; when
+   the peg is unavailable the display honestly stays in USD (a rate
+   is never invented). Trading inputs and transaction amounts are
+   never touched by this layer. fmtUsdMcap / fmtUsdPrice keep their
+   names and their USD-value inputs — in LOOP mode they return the
+   converted LOOP string, so every existing call site converts. */
+function dispCur(){try{return (typeof sakuraSettings!=='undefined'&&sakuraSettings.currency==='LOOP')?'LOOP':'USD'}catch(e){return 'USD'}}
+function isLoopDisp(){return dispCur()==='LOOP'&&typeof LOOP_USD!=='undefined'&&!!LOOP_USD}
+function fmtLoopMcap(loopAmt){
+  if(!(loopAmt>0))return '0 LOOP';
+  if(loopAmt>=1000000000)return trimNumStr((loopAmt/1000000000).toFixed(2))+'B LOOP';
+  if(loopAmt>=1000000)return trimNumStr((loopAmt/1000000).toFixed(2))+'M LOOP';
+  if(loopAmt>=1000)return trimNumStr((loopAmt/1000).toFixed(1))+'K LOOP';
+  if(loopAmt>=0.01)return groupAmtStr(trimNumStr(loopAmt.toFixed(2)))+' LOOP';
+  return fmtTinyPrice(loopAmt,'')+' LOOP';
+}
+function fmtLoopPrice(loopAmt){
+  if(!(loopAmt>0))return '0 LOOP';
+  if(loopAmt>=1)return loopAmt.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' LOOP';
+  if(loopAmt>=0.01)return trimNumStr(loopAmt.toFixed(4))+' LOOP';
+  return fmtPriceNum(loopAmt)+' LOOP';
+}
+function zeroDisp(){return isLoopDisp()?'0 LOOP':'$0.00'}
+function fmtUsdMcapRaw(v){
   if(!(v>0))return '$0.00';
   if(v>=1000000000)return '$'+trimNumStr((v/1000000000).toFixed(2))+'B';
   if(v>=1000000)return '$'+trimNumStr((v/1000000).toFixed(2))+'M';
@@ -8123,22 +8241,32 @@ function fmtUsdMcap(v){
      with subscript zeros — never a bare $0.00 for a nonzero value. */
   return fmtTinyPrice(v,'$');
 }
-function fmtUsdPrice(v){
+function fmtUsdMcap(v){
+  if(isLoopDisp())return fmtLoopMcap(v/LOOP_USD);
+  return fmtUsdMcapRaw(v);
+}
+function fmtUsdPriceRaw(v){
   if(!(v>0))return '$0';
   if(v>=1)return '$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   if(v>=0.01)return '$'+trimNumStr(v.toFixed(4));
   /* Far below a cent: keep 3 significant digits, never "$0.00". */
   return '$'+fmtPriceNum(v);
 }
+function fmtUsdPrice(v){
+  if(isLoopDisp())return fmtLoopPrice(v/LOOP_USD);
+  return fmtUsdPriceRaw(v);
+}
 /* A token spot price (wei, LOOP per token) in its display form:
    USD when the live rate is known, the LOOP figure otherwise. */
 function fmtSpotDisp(wei){
+  if(dispCur()==='LOOP')return fmtPriceEth(wei)+' LOOP';
   if(LOOP_USD){try{return fmtUsdPrice(Number(unitsToDecimalStr(wei,18))*LOOP_USD)}catch(e){}}
   return fmtPriceEth(wei)+' LOOP';
 }
 /* Same spot price in the compact tiny-price format ($0.0₉451) —
    used where space is tight: trade rows and the candle chart. */
 function fmtSpotTiny(wei){
+  if(dispCur()==='LOOP'){try{return fmtTinyPrice(Number(unitsToDecimalStr(wei,18)),'')+' LOOP'}catch(e){return fmtPriceEth(wei)+' LOOP'}}
   if(LOOP_USD){try{return fmtTinyPrice(Number(unitsToDecimalStr(wei,18))*LOOP_USD,'$')}catch(e){}}
   return fmtPriceEth(wei)+' LOOP';
 }
@@ -8169,6 +8297,9 @@ function onLoopUsd(){
   /* The rate landed (or moved): repaint every USD surface from the
      data already on hand — no chain read needed. */
   if(typeof renderLiveTokens==='function'&&liveRegistryLoaded)renderLiveTokens();
+  if(typeof renderLiveAnalytics==='function'){try{renderLiveAnalytics()}catch(e){}}
+  if(typeof renderProfAll==='function'){try{renderProfAll()}catch(e){}}
+  if(typeof syncSettingsUI==='function'){try{syncSettingsUI()}catch(e){}}
   if(detailMode==='live'&&currentLive){
     paintLiveDetail(currentLive);
     if(chartCandles.length)drawCandles(currentLive);
@@ -10507,6 +10638,7 @@ function liveAnaRange(r){if(r==='7d'||r==='30d'||r==='all'){anaRange=r;anaChartA
 function liveAnaMetric(m){if(m==='vol'||m==='launches'){anaMetric=m;anaChartAnimate();renderLiveAnalytics()}}
 function anaFmtUsd(v){
   if(v==null||isNaN(v))return '\u2026';
+  if(isLoopDisp())return fmtLoopMcap(v/LOOP_USD);
   if(!(v>0))return '$0.00';
   if(v>=10000)return '$'+Math.round(v).toLocaleString('en-US');
   if(v>=1)return '$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -11214,7 +11346,7 @@ function anaFeeLayersFor(group){
     var meta=profAssetMeta(r.asset);
     return {asset:r.asset,amount:r.amount,meta:meta,symbol:meta.symbol,decimals:meta.decimals,usd:feeUsdFor(meta,r.amount),loopWei:profAssetLoopWei(meta,r.amount)};
   });
-  return feeBuildLayers(rows,LOOP_USD?'usd':'loop');
+  return feeBuildLayers(rows,(typeof isLoopDisp==='function'&&isLoopDisp())?'loop':(LOOP_USD?'usd':'loop'));
 }
 function anaFeeRowHtml(p,total,mode){
   var r=p.row;
@@ -11235,7 +11367,7 @@ function anaFeeBodyHtml(L,group){
   var mode=L.mode;
   var totalLoopWei=L.priced.reduce(function(s,p){return s+(p.row.loopWei||0n)},0n);
   var totalDisp=mode==='usd'?anaFmtUsd(L.total):(fmtEth(totalLoopWei)+' LOOP');
-  var html='<div class="ana-fee-total-label">TOTAL \u00b7 ALL ASSETS (USD)</div>'
+  var html='<div class="ana-fee-total-label">TOTAL \u00b7 ALL ASSETS ('+(mode==='usd'?'USD':'LOOP')+')</div>'
     +'<div class="ana-fee-total">'+totalDisp+'</div>'
     +'<div class="ana-fee-conv">Converted at live peg prices</div>';
   if(L.layer2.length)html+='<div class="ana-fee-rows">'+L.layer2.map(function(p){return anaFeeRowHtml(p,L.total,mode)}).join('')+'</div>';
@@ -11262,7 +11394,7 @@ function anaFeeBodyHtml(L,group){
   return html;
 }
 function anaFeeSkelHtml(){
-  return '<div class="ana-fee-total-label">TOTAL \u00b7 ALL ASSETS (USD)</div><div style="margin-top:8px"><span class="ana-skel" style="width:150px;height:30px"></span></div><div class="ana-fee-rows"><span class="ana-skel" style="width:100%;height:62px"></span><span class="ana-skel" style="width:100%;height:62px"></span></div>';
+  return '<div class="ana-fee-total-label">TOTAL \u00b7 ALL ASSETS ('+((typeof isLoopDisp==='function'&&isLoopDisp())?'LOOP':'USD')+')</div><div style="margin-top:8px"><span class="ana-skel" style="width:150px;height:30px"></span></div><div class="ana-fee-rows"><span class="ana-skel" style="width:100%;height:62px"></span><span class="ana-skel" style="width:100%;height:62px"></span></div>';
 }
 /* The section's third and final state (blueprint 5.3): shown only
    when every pass the group depends on has SETTLED, at least one
@@ -12777,6 +12909,8 @@ function paintDetailCreator(t){
    setAvatar transactions — and "Batal" (unCancelForm) restores
    every field from the last on-chain read. */
 var UN_FORM={avatar:'',staged:false,busy:false}, UN_AVAIL_SEQ=0, UN_AVAIL_TIMER=null;
+var UN_AVAIL={name:'',status:'idle'};
+var UN_PREVIEW={url:''};
 function unOnchainProfile(){
   if(!liveAccount)return {avatar:'',bio:'',lastChange:0};
   return UN_PROFILE[String(liveAccount).toLowerCase()]||{avatar:'',bio:'',lastChange:0};
@@ -12798,13 +12932,13 @@ function syncSettingsUsername(){
   if(mine){
     nm.textContent='@'+mine;
     var bio=(UN_PROFILE[String(liveAccount).toLowerCase()]||{}).bio||'';
-    if(sub)sub.textContent=bio||'Tap to edit username, bio or logo';
-    if(act)act.innerHTML='Edit '+chev;
+    if(sub)sub.textContent=bio||(typeof t==='function'?t('set_tap_edit'):'Tap to edit username, bio or logo');
+    if(act)act.innerHTML=(typeof t==='function'?t('set_edit'):'Edit')+' '+chev;
     if(wrap)wrap.innerHTML='<span class="un-ava" aria-hidden="true">'+unAvaInner(liveAccount)+'</span>';
   }else{
-    nm.textContent='Claim username';
-    if(sub)sub.textContent='Pick a unique @name for your wallet';
-    if(act)act.innerHTML='Claim '+chev;
+    nm.textContent=(typeof t==='function'?t('set_claim'):'Claim username');
+    if(sub)sub.textContent=(typeof t==='function'?t('set_claim_sub'):'Pick a unique @name for your wallet');
+    if(act)act.innerHTML=(typeof t==='function'?t('set_claim_action'):'Claim')+' '+chev;
     if(wrap){
       var fb=(liveAccount?String(liveAccount).slice(2,3):'?')||'?';
       var inner=(typeof liveConnected!=='undefined'&&liveConnected&&liveAccount)?unAvaInner(liveAccount):escHtml(String(fb).toUpperCase());
@@ -12837,35 +12971,66 @@ function paintOwnUsername(){
   syncUnForm();
   try{syncSettingsUsername()}catch(e){}
 }
+function unAvailState(){
+  /* The availability verdict for the CURRENT input value, kept as
+     explicit state (UN_AVAIL) so every repaint — profile paints,
+     settings syncs, live refresh cycles — recomputes the claim
+     button from the same facts. The old split ownership (syncUnForm
+     "leaving the button" to the availability flow) latched a stale
+     disabled state: one transient sync with the wallet momentarily
+     disconnected disabled the button, the availability text still
+     read "available", and nothing ever re-enabled it (@dexter). */
+  var inp=el('unInput');
+  var v=inp?inp.value.trim().toLowerCase():'';
+  if(!v)return {status:'idle',name:''};
+  var fe=usernameFormatError(v);
+  if(fe)return {status:'invalid',name:v,error:fe};
+  if(UN_AVAIL.name===v)return UN_AVAIL;
+  return {status:'checking',name:v};
+}
 function syncUnForm(){
-  var inp=el('unInput'), st=el('unState'), btn=el('unClaimBtn'), cancel=el('unCancelBtn');
+  var inp=el('unInput'), st=el('unState'), btn=el('unClaimBtn'), cancel=el('unCancelBtn'), reason=el('unBtnReason');
   if(!inp||!btn)return;
   var reg=usernameRegistryAddr();
   var mine=(liveConnected&&liveAccount)?usernameOf(liveAccount):'';
   btn.textContent=UN_FORM.busy?'Menyimpan…':(mine?'Simpan Perubahan':'Klaim Username');
-  if(cancel)cancel.disabled=UN_FORM.busy||!unFormChanged();
-  if(!reg){btn.disabled=true; return}
-  if(!liveConnected){
-    btn.disabled=true;
-    if(st&&!inp.value){st.className='un-state'; st.textContent='Connect your wallet to claim a username.'}
-    return;
+  var changed=unFormChanged();
+  if(cancel)cancel.disabled=UN_FORM.busy||!changed;
+  var why='', enable=false;
+  if(!reg)why='Username registry is not configured on this build.';
+  else if(!liveConnected)why='Connect your wallet to claim a username.';
+  else if(UN_FORM.busy)why='';
+  else{
+    var v=inp.value.trim().toLowerCase();
+    var bio=el('unBio');
+    var bioV=bio?(bio.value||'').trim():'';
+    var avTooLong=UN_FORM.staged&&(UN_FORM.avatar||'').length>256;
+    if(avTooLong)why='Logo yang dipilih terlalu panjang untuk disimpan on-chain (maks 256 karakter) — pakai logo bawaan atau tautan gambar dari Ganti Logo.';
+    else if(bioV.length>160)why='Bio is too long (max 160 characters).';
+    else if(mine&&v===mine){
+      enable=changed;
+      if(!changed)why='This is your username — edit your bio or logo, then save.';
+    }else{
+      /* Claiming a first name or changing it: typing the name IS
+         the staged change — the button lights bright blue the
+         moment the verdict for this exact name is "available". */
+      var av=unAvailState();
+      if(av.status==='available')enable=true;
+      else if(av.status==='taken')why='@'+v+' is taken.';
+      else if(av.status==='invalid')why=av.error||'';
+      else if(av.status==='checking')why='Checking availability…';
+      else if(av.status==='error')why='Availability couldn\'t be checked — try again.';
+      else why='Type a username (3–20 characters: lowercase letters, numbers, underscores).';
+    }
   }
-  if(UN_FORM.busy){btn.disabled=true; return}
-  var v=inp.value.trim().toLowerCase();
-  if(mine&&v===mine){
-    /* Name unchanged: Simpan Perubahan is live only while a
-       staged bio/avatar edit exists — disabled when no change. */
-    var changed=unFormChanged();
-    btn.disabled=!changed;
-    if(st){st.className='un-state'+(changed?' ok':''); st.textContent=changed?'Ada perubahan belum disimpan — tekan Simpan Perubahan.':'This is your username — edit your bio or logo, then save.'}
-    return;
+  btn.disabled=!enable;
+  if(enable)btn.removeAttribute('disabled'); else btn.setAttribute('disabled','');
+  if(reason)reason.textContent=(!enable&&why)?why:'';
+  if(st&&!liveConnected&&!inp.value){st.className='un-state'; st.textContent='Connect your wallet to claim a username.'}
+  if(st&&mine&&inp.value.trim().toLowerCase()===mine){
+    st.className='un-state'+(changed?' ok':'');
+    st.textContent=changed?'Ada perubahan belum disimpan — tekan Simpan Perubahan.':'This is your username — edit your bio or logo, then save.';
   }
-  if(mine){
-    /* Name change typed: availability/cooldown flow owns the
-       button state via unCheckAvailability — leave it untouched. */
-    return;
-  }
-  /* No username yet: availability flow owns the button state. */
 }
 /* Batal: discard every staged edit and restore the form from
    the last on-chain read. Nothing here touches the chain. */
@@ -12877,13 +13042,15 @@ function unCancelForm(){
   if(inp)inp.value=mine||'';
   if(bio)bio.value=prof.bio||'';
   UN_FORM.avatar=prof.avatar||''; UN_FORM.staged=false;
+  UN_PREVIEW.url='';
   paintUnAvatarPreview();
   if(st){st.className='un-state'; st.textContent=mine?'Perubahan dibuang.':''}
   syncUnForm();
 }
 function syncUnClaimBtn(ok){
-  var btn=el('unClaimBtn'); if(btn)btn.disabled=!ok||UN_FORM.busy;
-  var cancel=el('unCancelBtn'); if(cancel)cancel.disabled=UN_FORM.busy||!unFormChanged();
+  /* Kept for compatibility: the button state now derives solely
+     from syncUnForm + UN_AVAIL (see unAvailState). */
+  syncUnForm();
 }
 function unCheckAvailability(){
   var inp=el('unInput'), st=el('unState'); if(!inp||!st)return;
@@ -12893,9 +13060,10 @@ function unCheckAvailability(){
   var mine=usernameOf(liveAccount);
   if(mine&&v===mine){syncUnForm(); return}
   var fe=usernameFormatError(v);
-  if(fe){st.className='un-state err'; st.textContent=fe; syncUnClaimBtn(false); return}
+  if(fe){UN_AVAIL={name:v,status:'invalid'}; st.className='un-state err'; st.textContent=fe; syncUnForm(); return}
+  UN_AVAIL={name:v,status:'checking'};
   st.className='un-state'; st.textContent='Checking availability…';
-  syncUnClaimBtn(false);
+  syncUnForm();
   var seq=++UN_AVAIL_SEQ;
   (async function(){
     try{
@@ -12903,12 +13071,15 @@ function unCheckAvailability(){
       var ct=new ethers.Contract(reg,USERNAME_ABI,readProvider);
       var av=await ct.isAvailable(v);
       if(seq!==UN_AVAIL_SEQ)return;
-      if(av){st.className='un-state ok'; st.textContent='@'+v+' is available.'+(mine?' Name changes are limited by a 30-day on-chain cooldown.':''); syncUnClaimBtn(true)}
-      else{st.className='un-state err'; st.textContent='@'+v+' is taken.'; syncUnClaimBtn(false)}
+      UN_AVAIL={name:v,status:av?'available':'taken'};
+      if(av){st.className='un-state ok'; st.textContent='@'+v+' is available.'+(mine?' Name changes are limited by a 30-day on-chain cooldown.':'')}
+      else{st.className='un-state err'; st.textContent='@'+v+' is taken.'}
+      syncUnForm();
     }catch(e){
       if(seq!==UN_AVAIL_SEQ)return;
+      UN_AVAIL={name:v,status:'error'};
       st.className='un-state err'; st.textContent='Availability couldn\'t be checked — try again.';
-      syncUnClaimBtn(false);
+      syncUnForm();
     }
   })();
 }
@@ -12936,6 +13107,11 @@ async function unClaim(){
   if(nameChanged||!mine){
     var fe=usernameFormatError(v);
     if(fe){toast(fe); return}
+    if(!(UN_AVAIL.name===v&&UN_AVAIL.status==='available')){
+      unCheckAvailability();
+      toast('Cek ketersediaan nama dulu — tunggu sampai "@'+v+' is available", lalu tekan Klaim lagi.');
+      return;
+    }
   }
   if(bioV.length>160){toast('Bio is too long (max 160 characters).'); return}
   if(avChanged&&(UN_FORM.avatar||'').length>256){toast('Avatar tidak bisa disimpan: registry membatasi avatar 256 karakter — pakai tautan gambar atau logo bawaan dari Ganti Logo.'); return}
@@ -12964,26 +13140,70 @@ async function unClaim(){
     syncUnForm();
   }
 }
+function avatarCanvasDataUrl(img,side,q){
+  var cv=document.createElement('canvas');
+  cv.width=side; cv.height=side;
+  var cx=cv.getContext('2d');
+  var sm=Math.min(img.width,img.height);
+  cx.drawImage(img,(img.width-sm)/2,(img.height-sm)/2,sm,sm,0,0,side,side);
+  return cv.toDataURL('image/jpeg',q);
+}
+function tinyAvatarDataUrl(img){
+  /* Last-resort on-chain form: a micro JPEG whose data URI fits
+     the registry's 256-character avatar cap. Tried from the
+     largest/least-bad downwards; null when even 12px at q0.3
+     cannot fit — photos with detail usually cannot, and the
+     caller then reports that honestly instead of staging a
+     value the registry would reject. */
+  var sizes=[24,20,16,12], qs=[0.6,0.5,0.4,0.3];
+  for(var i=0;i<sizes.length;i++)for(var j=0;j<qs.length;j++){
+    try{var d=avatarCanvasDataUrl(img,sizes[i],qs[j]); if(d.length<=256)return d}catch(e){}
+  }
+  return null;
+}
+async function resolveAvatarValue(img,previewUrl){
+  /* A photo can only live on-chain as a value of at most 256
+     characters. Route 1: the existing token-logo IPFS pipeline
+     (uploadTokenImageIpfs) — in this build it resolves null
+     because IPFS uploads are not configured (no credential may
+     ship in client code). Route 2: the tiny data URI above. */
+  try{
+    if(typeof uploadTokenImageIpfs==='function'){
+      var cid=await uploadTokenImageIpfs(liveAccount||'avatar',previewUrl);
+      if(cid)return 'ipfs://'+cid;
+    }
+  }catch(e){}
+  return tinyAvatarDataUrl(img);
+}
+var AVATAR_TOO_BIG_MSG='Foto ini tidak bisa disimpan on-chain: upload IPFS belum terkonfigurasi di build ini, dan foto tidak bisa diperkecil di bawah batas 256 karakter. Pratinjau hanya tampil di perangkat ini — pakai logo bawaan dari Ganti Logo, atau tautan gambar (https/ipfs, maks 256 karakter), supaya logo bisa disimpan.';
 function unAvatarFile(file){
   var st=el('unAvaState');
   if(!file)return;
-  if(!/^image\//.test(file.type||'')){if(st)st.textContent='That file is not an image.'; return}
+  if(!/^image\//.test(file.type||'')){if(st){st.className='un-state err'; st.textContent='That file is not an image.'} return}
   var rd=new FileReader();
   rd.onload=function(){
     var img=new Image();
-    img.onload=function(){
-      try{
-        var sz=256, cv=document.createElement('canvas');
-        cv.width=sz; cv.height=sz;
-        var cx=cv.getContext('2d');
-        var s=Math.min(img.width,img.height);
-        cx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,sz,sz);
-        UN_FORM.avatar=cv.toDataURL('image/jpeg',0.85);
-        UN_FORM.staged=true;
-      }catch(e){if(st)st.textContent='That image couldn\'t be processed.'; return}
-      paintUnAvatarPreview(); syncUnForm();
+    img.onload=async function(){
+      var preview='';
+      try{preview=avatarCanvasDataUrl(img,256,0.85)}catch(e){}
+      /* The preview shows on this device right away, whatever
+         the on-chain outcome — UN_PREVIEW is display-only and is
+         never written to the registry. */
+      UN_PREVIEW.url=preview||String(rd.result||'');
+      paintUnAvatarPreview();
+      if(st){st.className='un-state'; st.textContent='Menyiapkan logo…'}
+      var val=null;
+      try{val=await resolveAvatarValue(img,UN_PREVIEW.url)}catch(e){}
+      if(val){
+        UN_FORM.avatar=val; UN_FORM.staged=true; UN_PREVIEW.url='';
+        paintUnAvatarPreview(); syncUnForm();
+        if(st){st.className='un-state ok'; st.textContent='Logo dipilih — belum disimpan sampai Simpan Perubahan ditekan.'}
+      }else{
+        paintUnAvatarPreview(); syncUnForm();
+        if(st){st.className='un-state err'; st.textContent=AVATAR_TOO_BIG_MSG}
+      }
     };
-    img.onerror=function(){if(st)st.textContent='That image couldn\'t be read.'};
+    img.onerror=function(){if(st){st.className='un-state err'; st.textContent='That image couldn\'t be read.'}};
     img.src=String(rd.result||'');
   };
   rd.readAsDataURL(file);
@@ -12991,10 +13211,10 @@ function unAvatarFile(file){
 function paintUnAvatarPreview(){
   var pv=el('unAvaPreview'); if(!pv)return;
   var mine=(liveConnected&&liveAccount)?usernameOf(liveAccount):'';
-  pv.innerHTML=avaValueInner(UN_FORM.avatar,(mine?mine.charAt(0):(liveAccount?String(liveAccount).slice(2,3):'?')));
-  var cl=el('unAvaClear'); if(cl)cl.style.display=UN_FORM.avatar?'':'none';
+  pv.innerHTML=avaValueInner(UN_PREVIEW.url||UN_FORM.avatar,(mine?mine.charAt(0):(liveAccount?String(liveAccount).slice(2,3):'?')));
+  var cl=el('unAvaClear'); if(cl)cl.style.display=(UN_PREVIEW.url||UN_FORM.avatar)?'':'none';
   var st=el('unAvaState');
-  if(st){
+  if(st&&!UN_PREVIEW.url){
     if(UN_FORM.staged&&(UN_FORM.avatar||'').length>256)st.textContent='Foto ini terlalu panjang untuk disimpan on-chain (maks 256 karakter) — pakai Ganti Logo untuk tautan gambar atau logo bawaan.';
     else st.textContent=UN_FORM.staged?'Logo dipilih — belum disimpan sampai Simpan Perubahan ditekan.':'';
   }
@@ -13009,6 +13229,7 @@ function paintUnAvatarPreview(){
    exceeds the registry's 256-character avatar cap, or while a
    save is in flight. */
 var LOGO_SHEET={staged:null,busy:false};
+var LOGO_PREVIEW={url:''};
 var LOGO_PRESETS=['emoji:🌸','emoji:🐺','emoji:🚀','emoji:👾','emoji:🔥'];
 function logoOnchainAvatar(){return unOnchainProfile().avatar||''}
 function openLogoSheet(){
@@ -13025,10 +13246,12 @@ function closeLogoSheet(){
   var m=el('logoModal'); if(m)m.classList.remove('open');
   document.body.style.overflow='';
   LOGO_SHEET.staged=null; LOGO_SHEET.busy=false;
+  LOGO_PREVIEW.url='';
 }
-function logoStage(v){LOGO_SHEET.staged=String(v||''); renderLogoSheet()}
+function logoStage(v){LOGO_PREVIEW.url=''; LOGO_SHEET.staged=String(v||''); renderLogoSheet()}
 function logoUrlInput(val){
   if(!el('logoModal')||!el('logoModal').classList.contains('open'))return;
+  LOGO_PREVIEW.url='';
   LOGO_SHEET.staged=String(val||'').trim();
   renderLogoSheet(true);
 }
@@ -13037,13 +13260,13 @@ function renderLogoSheet(keepUrlFocus){
   var staged=LOGO_SHEET.staged==null?logoOnchainAvatar():LOGO_SHEET.staged;
   var mine=(liveConnected&&liveAccount)?usernameOf(liveAccount):'';
   var letter=mine?mine.charAt(0):(liveAccount?String(liveAccount).slice(2,3):'?');
-  pv.innerHTML=avaValueInner(staged,letter);
+  pv.innerHTML=avaValueInner(LOGO_PREVIEW.url||staged,letter);
   document.querySelectorAll('#logoPresets .logo-opt').forEach(function(b){
     b.classList.toggle('sel',b.getAttribute('data-v')===staged);
   });
   var url=el('logoUrl');
   if(url&&!(keepUrlFocus&&document.activeElement===url))url.value=/^(https:|ipfs:)/i.test(staged)?staged:'';
-  var prevAva=el('logoPrevAva'); if(prevAva)prevAva.innerHTML=avaValueInner(staged,letter);
+  var prevAva=el('logoPrevAva'); if(prevAva)prevAva.innerHTML=avaValueInner(LOGO_PREVIEW.url||staged,letter);
   var prevName=el('logoPrevName'); if(prevName)prevName.textContent=mine?('@'+mine):truncAddr(liveAccount||'');
   var cur=logoOnchainAvatar();
   var tooLong=(staged||'').length>256;
@@ -13065,16 +13288,21 @@ function logoAvatarFile(file){
   var rd=new FileReader();
   rd.onload=function(){
     var img=new Image();
-    img.onload=function(){
-      try{
-        var sz=256, cv=document.createElement('canvas');
-        cv.width=sz; cv.height=sz;
-        var cx=cv.getContext('2d');
-        var s=Math.min(img.width,img.height);
-        cx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,sz,sz);
-        LOGO_SHEET.staged=cv.toDataURL('image/jpeg',0.85);
-      }catch(e){if(st){st.className='un-state err'; st.textContent='Gambar itu tidak bisa diproses.'} return}
+    img.onload=async function(){
+      var preview='';
+      try{preview=avatarCanvasDataUrl(img,256,0.85)}catch(e){}
+      LOGO_PREVIEW.url=preview||String(rd.result||'');
       renderLogoSheet();
+      if(st){st.className='un-state'; st.textContent='Menyiapkan logo…'}
+      var val=null;
+      try{val=await resolveAvatarValue(img,LOGO_PREVIEW.url)}catch(e){}
+      if(val){
+        LOGO_SHEET.staged=val; LOGO_PREVIEW.url='';
+        renderLogoSheet();
+      }else{
+        renderLogoSheet();
+        if(st){st.className='un-state err'; st.textContent=AVATAR_TOO_BIG_MSG}
+      }
     };
     img.onerror=function(){if(st){st.className='un-state err'; st.textContent='Gambar itu tidak bisa dibaca.'}};
     img.src=String(rd.result||'');
@@ -13122,11 +13350,12 @@ document.addEventListener('input',function(e){
     if(e.target.value!==v)e.target.value=v;
     clearTimeout(UN_AVAIL_TIMER);
     UN_AVAIL_TIMER=setTimeout(unCheckAvailability,450);
+    syncUnForm();
   }
 });
 document.addEventListener('change',function(e){
-  if(e.target&&e.target.id==='unAvaFile'&&e.target.files&&e.target.files[0])unAvatarFile(e.target.files[0]);
-  if(e.target&&e.target.id==='logoFile'&&e.target.files&&e.target.files[0])logoAvatarFile(e.target.files[0]);
+  if(e.target&&e.target.id==='unAvaFile'&&e.target.files&&e.target.files[0]){unAvatarFile(e.target.files[0]); e.target.value=''}
+  if(e.target&&e.target.id==='logoFile'&&e.target.files&&e.target.files[0]){logoAvatarFile(e.target.files[0]); e.target.value=''}
 });
 /* ----- Public profile (any wallet / @username) ----- */
 var PUB_ADDR=null;
@@ -13300,7 +13529,7 @@ function paintLiveDetail(t){
   var mcapWei=t.spotPrice*t.totalSupply/(10n**BigInt(t.decimals));
   if(pInfo.native){
     el('dStatPrice').textContent=fmtSpotDisp(t.spotPrice);
-    var pSub=el('dStatPriceSub'); if(pSub)pSub.textContent=LOOP_USD?fmtPriceEth(t.spotPrice)+' LOOP':'';
+    var pSub=el('dStatPriceSub'); if(pSub)pSub.textContent=isLoopDisp()?(LOOP_USD?fmtUsdPriceRaw(Number(unitsToDecimalStr(t.spotPrice,18))*LOOP_USD):''):(LOOP_USD?fmtPriceEth(t.spotPrice)+' LOOP':'');
   }else{
     /* ERC20 pair: the price is denominated in the pair asset
        (the Lens spot price already is); the sub-line derives the
@@ -13311,7 +13540,7 @@ function paintLiveDetail(t){
     if(pSub2){
       if(pegP){
         var priceLoopN=Number(unitsToDecimalStr(t.spotPrice,pInfo.dec))*Number(unitsToDecimalStr(pegP,18));
-        pSub2.textContent=LOOP_USD?fmtUsdPrice(priceLoopN*LOOP_USD):fmtPriceNum(priceLoopN)+' LOOP';
+        pSub2.textContent=isLoopDisp()?fmtUsdPriceRaw(priceLoopN*LOOP_USD):(LOOP_USD?fmtUsdPrice(priceLoopN*LOOP_USD):fmtPriceNum(priceLoopN)+' LOOP');
       }else pSub2.textContent='';
     }
   }
@@ -13347,7 +13576,7 @@ function paintLiveDetail(t){
   var snapMcap, snapMcapSub='';
   if(pInfo.native){
     snapMcap=LOOP_USD?fmtUsdMcap(Number(unitsToDecimalStr(mcapWei,18))*LOOP_USD):fmtEth(mcapWei)+' LOOP';
-    snapMcapSub=LOOP_USD?fmtEth(mcapWei)+' LOOP':'';
+    snapMcapSub=isLoopDisp()?fmtUsdMcapRaw(Number(unitsToDecimalStr(mcapWei,18))*LOOP_USD):(LOOP_USD?fmtEth(mcapWei)+' LOOP':'');
   }else if(mcapLoopWeiD!=null){
     snapMcap=LOOP_USD?fmtUsdMcap(Number(unitsToDecimalStr(mcapLoopWeiD,18))*LOOP_USD):fmtEth(mcapLoopWeiD)+' LOOP';
     snapMcapSub=fmtUnitsSmart(mcapWei,pInfo.dec)+' '+pInfo.sym;
@@ -14566,13 +14795,18 @@ function chartMult(t){
   /* With the live LOOP/USD rate known, both modes are drawn in
      USD (a constant multiplier — candle shapes are unchanged).
      Without a rate the chart stays in LOOP, exactly as before. */
-  if(LOOP_USD)m*=LOOP_USD;
+  if(LOOP_USD&&!(typeof isLoopDisp==='function'&&isLoopDisp()))m*=LOOP_USD;
   return m;
 }
 /* A market cap held in LOOP, in its display form: compact USD
    when the live rate is known, compact LOOP otherwise — a rate
    is never invented. */
 function fmtMcapFromLoop(loopAmt){
+  if(typeof isLoopDisp==='function'&&isLoopDisp()){
+    if(loopAmt>=1000000)return trimNumStr((loopAmt/1000000).toFixed(2))+'M LOOP';
+    if(loopAmt>=1000)return trimNumStr((loopAmt/1000).toFixed(1))+'K LOOP';
+    return trimNumStr(loopAmt.toFixed(2))+' LOOP';
+  }
   if(LOOP_USD)return fmtUsdMcap(loopAmt*LOOP_USD);
   if(loopAmt>=1000000)return trimNumStr((loopAmt/1000000).toFixed(2))+'M LOOP';
   if(loopAmt>=1000)return trimNumStr((loopAmt/1000).toFixed(1))+'K LOOP';
@@ -14592,7 +14826,7 @@ function paintChartHero(t,loopMcap,ts){
   var priceMode=chartMode==='price';
   if(priceMode){
     var priceLoop=loopMcap/chartSupplyMult(t);
-    v.textContent=chartFmtVal(priceLoop*(LOOP_USD||1))+(LOOP_USD?'':' LOOP');
+    v.textContent=chartFmtVal(priceLoop*((typeof isLoopDisp==='function'&&isLoopDisp())?1:(LOOP_USD||1)))+(((typeof isLoopDisp==='function'&&isLoopDisp())||!LOOP_USD)?' LOOP':'');
   }else{
     v.textContent=fmtMcapFromLoop(loopMcap);
   }
@@ -14632,7 +14866,7 @@ function fmtTinyPrice(v,prefix){
   return prefix+fmtPriceNum(v);
 }
 function chartFmtVal(v){
-  if(LOOP_USD){
+  if(LOOP_USD&&!(typeof isLoopDisp==='function'&&isLoopDisp())){
     if(chartMode==='mcap')return fmtUsdMcap(v);
     return fmtTinyPrice(v,'$');
   }
@@ -14671,7 +14905,7 @@ function paintReadout(t){
     +'<span>L <b>'+chartFmtVal(c.l*mult)+'</b></span>'
     +'<span>C <b>'+chartFmtVal(c.c*mult)+'</b></span>'
     +'<span class="'+(chg>=0?'ro-up':'ro-down')+'">'+(chg>=0?'+':'')+chg.toFixed(2)+'%</span>'
-    +'<span>Vol <b>'+(LOOP_USD?fmtUsdMcap(c.v*LOOP_USD):chartFmtVol(c.v)+' LOOP')+'</b>'+(LOOP_USD?' <span class="ro-sub">'+chartFmtVol(c.v)+' LOOP</span>':'')+'</span>';
+    +'<span>Vol <b>'+(LOOP_USD?fmtUsdMcap(c.v*LOOP_USD):chartFmtVol(c.v)+' LOOP')+'</b>'+((LOOP_USD&&!(typeof isLoopDisp==='function'&&isLoopDisp()))?' <span class="ro-sub">'+chartFmtVol(c.v)+' LOOP</span>':'')+'</span>';
 }
 /* Slice the visible window out of the full series. Following
    mode pins the right edge to the newest bucket, so a live
@@ -16005,7 +16239,7 @@ function renderProfCard(){
   var wc=el('wcClaimable');
   if(wc&&PROF.sec.fees==='ok'&&snap.fees){
     if(snap.fees.totalUsd!=null)anaSetNum('wcClaimable',snap.fees.totalUsd,anaFmtUsd);
-    else{var t=snap.fees.rows.length?(fmtEth(snap.fees.totalLoopWei)+' LOOP'):'$0.00'; if(wc.textContent!==t)wc.textContent=t}
+    else{var t=snap.fees.rows.length?(fmtEth(snap.fees.totalLoopWei)+' LOOP'):(typeof zeroDisp==='function'?zeroDisp():'$0.00'); if(wc.textContent!==t)wc.textContent=t}
   }
 }
 function renderProfStats(){
@@ -16022,7 +16256,7 @@ function renderProfStats(){
       card.style.display='';
       if(PROF.sec.fees==='ok'&&snap.fees){
         if(snap.fees.totalUsd!=null)anaSetNum('statClaimable',snap.fees.totalUsd,anaFmtUsd);
-        else{var sc=el('statClaimable'); var t2=snap.fees.rows.length?(fmtEth(snap.fees.totalLoopWei)+' LOOP'):'$0.00'; if(sc&&sc.textContent!==t2)sc.textContent=t2}
+        else{var sc=el('statClaimable'); var t2=snap.fees.rows.length?(fmtEth(snap.fees.totalLoopWei)+' LOOP'):(typeof zeroDisp==='function'?zeroDisp():'$0.00'); if(sc&&sc.textContent!==t2)sc.textContent=t2}
         var cx=el('statClaimableCtx'); var ct=snap.fees.priced.length+' asset'+(snap.fees.priced.length===1?'':'s');
         if(cx&&cx.textContent!==ct)cx.textContent=ct;
       }
@@ -16070,7 +16304,7 @@ function renderProfFees(){
   var fc=el('feeClaimable');
   if(fc){
     if(f.totalUsd!=null)anaSetNum('feeClaimable',f.totalUsd,anaFmtUsd);
-    else{var t=f.rows.length?(fmtEth(f.totalLoopWei)+' LOOP'):'$0.00'; if(fc.textContent!==t)fc.textContent=t}
+    else{var t=f.rows.length?(fmtEth(f.totalLoopWei)+' LOOP'):(typeof zeroDisp==='function'?zeroDisp():'$0.00'); if(fc.textContent!==t)fc.textContent=t}
   }
   var list=el('feeAssetList');
   if(list){
@@ -16081,7 +16315,7 @@ function renderProfFees(){
          bars, dust and the rest in the fold, unpriced assets
          inside the fold with no value and no share bar. */
       var html='';
-      var L=feeBuildLayers(f.rows,LOOP_USD?'usd':'loop');
+      var L=feeBuildLayers(f.rows,(typeof isLoopDisp==='function'&&isLoopDisp())?'loop':(LOOP_USD?'usd':'loop'));
       function shareOf(p){return L.total>0?p.value/L.total:0}
       L.layer2.forEach(function(p){html+=profAssetCard(p.row,true,shareOf(p))});
       if(L.layer3.length||L.unpriced.length){
@@ -18086,7 +18320,7 @@ async function bootLiveData(){
     else if(act==='un-claim')unClaim();
     else if(act==='un-cancel')unCancelForm();
     else if(act==='un-avatar-pick'){var uaf=el('unAvaFile');if(uaf)uaf.click()}
-    else if(act==='un-avatar-clear'){UN_FORM.avatar='';UN_FORM.staged=true;paintUnAvatarPreview();syncUnForm()}
+    else if(act==='un-avatar-clear'){UN_FORM.avatar='';UN_FORM.staged=true;UN_PREVIEW.url='';paintUnAvatarPreview();syncUnForm()}
     else if(act==='logo-open')openLogoSheet();
     else if(act==='logo-cancel')closeLogoSheet();
     else if(act==='logo-save')logoSave();
