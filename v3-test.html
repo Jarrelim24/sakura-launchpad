@@ -111,7 +111,15 @@ const PM=['function mint(tuple(address token0,address token1,uint24 fee,int24 ti
 const read=new ethers.JsonRpcProvider(CFG.rpc);
 const $=id=>document.getElementById(id);
 const say=m=>{$('status').textContent=m};
-let signer=null,account=null,poolAddr=null,poolReady=false,sqrtP=0,resIn=0,resOut=0,myL=0n,poolCache={},lastInitPair='';
+let signer=null,account=null,poolAddr=null,poolReady=false,sqrtP=0,resIn=0,resOut=0,myL=0n,poolCache={},lastInitPair='',refreshSeq=0;
+// Harga manusia token B per 1 token A dari sqrtPriceX96 pool (bukan rasio cadangan:
+// pool kosong cadangannya 0, tapi harganya tetap ada dari initialize).
+function priceFromSqrt(a,b){
+ if(!sqrtP)return 0;
+ const [t0,t1]=sorted();
+ const t1PerT0=sqrtP*sqrtP*10**(t0.dec-t1.dec);
+ return a.sym===t0.sym?t1PerT0:1/t1PerT0;
+}
 const symIn=()=>$('selIn').value, symOut=()=>$('selOut').value;
 const T=s=>({sym:s,addr:TOKENS[s][0],dec:TOKENS[s][1],stable:!!TOKENS[s][2]});
 const direct=()=>T(symIn()).stable||T(symOut()).stable;
@@ -205,10 +213,11 @@ async function showBalances(){
  $('balances').textContent='Saldo kamu: '+fmt(Number(ethers.formatUnits(mA,a.dec)),4)+' '+a.sym+' · '+fmt(Number(ethers.formatUnits(mB,b.dec)),4)+' '+b.sym;
 }
 async function refresh(){
+ const seq=++refreshSeq;
  labels();
  try{
   if(symIn()===symOut()){$('price').textContent='Pilih dua coin berbeda';$('reserves').textContent='';poolReady=false;showInitBox(false);setFeeInfo('Fee bisa di-claim: 0');$('claimBtn').disabled=true;renderAddrs();return}
-  const p=await findPool(); renderAddrs();
+  const p=await findPool(); if(seq!==refreshSeq)return; renderAddrs();
   if(!p){poolReady=false;sqrtP=0;resIn=resOut=0;$('price').textContent='Pool belum ada';$('tick').textContent='';
    $('reserves').textContent='Pool '+symIn()+'/'+symOut()+' belum dibuat — tambah likuiditas akan membuatnya otomatis.';
    $('amtOut').value='';$('posInfo').textContent='Posisi full-range kamu: tidak ada (pool belum ada)';
@@ -218,6 +227,7 @@ async function refresh(){
   const pool=new ethers.Contract(p,POOL,read);
   const ca=new ethers.Contract(a.addr,ERC20,read),cb=new ethers.Contract(b.addr,ERC20,read);
   const [s0,liq,bA,bB]=await Promise.all([pool.slot0(),pool.liquidity(),ca.balanceOf(p),cb.balanceOf(p)]);
+  if(seq!==refreshSeq)return;
   if(!s0[2]){poolReady=false;sqrtP=0;resIn=resOut=0;$('price').textContent='Pool belum di-initialize';$('tick').textContent='';
    $('reserves').textContent='Tambah likuiditas akan meng-initialize pool ini di harga awal, lalu mint posisimu.';
    $('amtOut').value='';$('posInfo').textContent='Posisi full-range kamu: tidak ada (pool belum di-initialize)';
@@ -226,16 +236,17 @@ async function refresh(){
   poolReady=true;showInitBox(false);
   sqrtP=Number(s0[0])/2**96;
   resIn=Number(ethers.formatUnits(bA,a.dec)); resOut=Number(ethers.formatUnits(bB,b.dec));
-  const [pt0,pt1]=sorted();
-  const t1PerT0=sqrtP*sqrtP*10**(pt0.dec-pt1.dec);
-  const px=a.sym===pt0.sym?t1PerT0:(t1PerT0?1/t1PerT0:0);
-  $('price').textContent='1 '+a.sym+' ≈ '+fmt(resIn?resOut/resIn:px)+' '+b.sym;
+  const px=priceFromSqrt(a,b);
+  $('price').textContent='1 '+a.sym+' ≈ '+fmt(px,px!==0&&px<0.000001?10:6)+' '+b.sym;
   $('tick').textContent='tick '+s0[1].toString();
-  $('reserves').textContent='Pool: '+fmt(resIn,4)+' '+a.sym+' + '+fmt(resOut,4)+' '+b.sym+' · L '+liq.toString();
+  $('reserves').textContent=liq===0n
+   ? 'Pool masih kosong — kamu LP pertama. Harga di atas dari initialize pool.'
+   : 'Pool: '+fmt(resIn,4)+' '+a.sym+' + '+fmt(resOut,4)+' '+b.sym+' · L '+liq.toString();
   if(account){
    const [mA,mB,pos,g0,g1,lower,upper]=await Promise.all([ca.balanceOf(account),cb.balanceOf(account),
      pool.getPosition(account,CFG.lo,CFG.hi),pool.feeGrowthGlobal0X128(),pool.feeGrowthGlobal1X128(),
      pool.ticks(CFG.lo),pool.ticks(CFG.hi)]);
+   if(seq!==refreshSeq)return;
    myL=pos[0]; const [t0,t1]=sorted();
    $('balances').textContent='Saldo kamu: '+fmt(Number(ethers.formatUnits(mA,a.dec)),4)+' '+a.sym+' · '+fmt(Number(ethers.formatUnits(mB,b.dec)),4)+' '+b.sym;
    const [fee0,fee1]=claimableFees(pos,Number(s0[1]),lower,upper,g0,g1);
@@ -256,7 +267,7 @@ async function refresh(){
    setFeeInfo('Fee bisa di-claim: connect wallet untuk melihat');$('claimBtn').disabled=true;
   }
   quote();
- }catch(e){ $('price').textContent='RPC lambat, mencoba lagi…'; }
+ }catch(e){ if(seq===refreshSeq&&!poolReady)$('price').textContent='RPC lambat, mencoba lagi…'; }
 }
 function quote(){
  const amt=parseFloat($('amtIn').value)||0;
@@ -330,8 +341,10 @@ $('addBtn').onclick=()=>run('Tambah likuiditas',async()=>{
  const a=T(symIn()),b=T(symOut()),[t0,t1]=sorted();
  let otherNeed;
  if(poolAddr&&poolReady){
-  if(!sqrtP||!resIn) throw new Error('tunggu harga pool termuat');
-  otherNeed=amt*resOut/resIn;
+  // Harga dari sqrtPriceX96, BUKAN rasio cadangan: pool kosong (LP pertama)
+  // cadangannya 0 sehingga resOut/resIn NaN dan resIn=0 memblokir add LP.
+  if(!sqrtP) throw new Error('tunggu harga pool termuat');
+  otherNeed=amt*priceFromSqrt(a,b);
  }else{
   // Pool belum ada / belum initialize: buat + initialize dulu di harga awal, satu alur tombol.
   const priceStr=$('initPrice').value;
@@ -352,8 +365,7 @@ $('addBtn').onclick=()=>run('Tambah likuiditas',async()=>{
   const s0=await poolC.slot0();
   if(s0[2]){ // sudah initialize (mis. baru dibuat orang lain): pakai harga pool apa adanya
    sqrtP=Number(s0[0])/2**96;
-   const t1PerT0=sqrtP*sqrtP*10**(t0.dec-t1.dec);
-   otherNeed=amt*(a.sym===t0.sym?t1PerT0:1/t1PerT0);
+   otherNeed=amt*priceFromSqrt(a,b);
   }else{
    say('Initialize pool di harga awal 1 '+a.sym+' = '+priceStr+' '+b.sym+'…');
    try{const txI=await factory.initializePool(poolAddr,initSqrt); await txI.wait();}
@@ -367,12 +379,15 @@ $('addBtn').onclick=()=>run('Tambah likuiditas',async()=>{
   poolReady=true;showInitBox(false);
   say('Pool siap, menambah likuiditas…');
  }
- const amtOf=t=>t.sym===a.sym?amt:otherNeed;
  // full-range: amount0raw = L/sqrtP, amount1raw = L*sqrtP
  const L=t0.sym===a.sym
    ? BigInt(Math.floor(amt*10**t0.dec*sqrtP))
    : BigInt(Math.floor(amt*10**t1.dec/sqrtP));
- const maxOf=t=>ethers.parseUnits((amtOf(t)*1.05).toFixed(t.dec),t.dec);
+ if(L===0n)throw new Error('jumlah terlalu kecil untuk harga pool ini');
+ // Batas max dari L langsung (raw), bukan parseUnits(toFixed): sisi bernilai
+ // sangat kecil bisa terbulatkan jadi 0 dan mint ditolak amountMax.
+ const maxRaw=t=>BigInt(Math.ceil((t.sym===t0.sym?Number(L)/sqrtP:Number(L)*sqrtP)*1.05))+1n;
+ const maxOf=t=>maxRaw(t);
  await approveOnce(t0.addr,CFG.pm,maxOf(t0));
  await approveOnce(t1.addr,CFG.pm,maxOf(t1));
  const pm=new ethers.Contract(CFG.pm,PM,signer);
