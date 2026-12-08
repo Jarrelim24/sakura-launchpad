@@ -1244,6 +1244,7 @@ button.pf-item:active{transform:scale(.985);opacity:.85}
 .slip-pop-note{color:var(--faint);font-weight:600;font-size:12px;margin:9px 0 0}
 .trade-status-line{color:var(--muted);font-size:12.5px;font-weight:700;margin:12px 0 0}
 .trade-safety{color:var(--faint);font-size:12px;font-weight:600;margin:10px 0 0;text-align:center}
+.trade-approve-note{color:var(--faint);font-size:12px;font-weight:600;margin:6px 0 0;text-align:center;line-height:1.5}
 #tradeBtn.is-buy{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 8px 22px color-mix(in srgb,var(--green) 32%, transparent)}
 #tradeBtn.is-sell{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 8px 22px color-mix(in srgb,var(--red) 30%, transparent)}
 .quick button:active,.btn-max:active{transform:scale(.985);opacity:.85}
@@ -2921,7 +2922,7 @@ label.btn{cursor:pointer}
             <button type="button" class="btn btn-blue" id="unClaimBtn" data-act="un-claim" disabled style="min-height:48px;padding:12px 26px">Klaim Username</button>
           </div>
           <p class="un-state" id="unBtnReason" role="status"></p>
-          <p class="vf-note" id="unNote" style="margin-top:12px">Usernames live in the on-chain SakuraUsernameRegistry on Loop — availability is read from the registry itself, never guessed. Names are 3–20 characters: lowercase letters, numbers and underscores, unique per wallet. Changing your name later has a 30-day on-chain cooldown. Edits are staged: nothing is saved until you press Simpan Perubahan, and Batal discards them.</p>
+          <p class="vf-note" id="unNote" style="margin-top:12px">Usernames live in the on-chain SakuraUsernameRegistry V2 on Loop — availability is read from the registry itself, never guessed. Names are 3–20 characters: lowercase letters, numbers and underscores, unique per wallet. Changing your name later has a 30-day on-chain cooldown. Edits are staged: nothing is saved until you press Simpan Perubahan, and Batal discards them. One press of Simpan Perubahan is one transaction — name, logo and bio are saved together.</p>
         </div>
       </div>
 
@@ -3407,6 +3408,7 @@ label.btn{cursor:pointer}
         <button class="btn btn-primary" id="tradeBtn" style="width:100%;margin-top:10px;padding:14px" data-act="toast" data-msg="Connect your wallet to trade">Trade Now</button>
         <p class="wallet-hint" id="tradeWalletHint">If the confirmation doesn’t appear, tap your wallet icon.</p>
         <p class="trade-safety">Fixed 1B supply · No hidden mint · LP locked forever</p>
+        <p class="trade-approve-note">The first trade with a token asks for a one-time approval — after that, buys and sells go straight through.</p>
         </div><!-- /tradeFormBody -->
       </aside>
     </div>
@@ -3684,12 +3686,12 @@ label.btn{cursor:pointer}
       <span style="min-width:0"><small>Pratinjau · transaksi &amp; holders</small><span class="wid-name" id="logoPrevName">@username</span></span>
     </div>
     <p id="logoError" style="display:none;color:var(--red);font-weight:700;font-size:14px;line-height:1.5;margin:12px 0 0"></p>
-    <div class="wm-connecting" id="logoBusy"><div class="spinner"></div><p style="font-weight:800;margin:0">Menyimpan ke wallet…</p><p style="color:var(--muted);font-size:13px;margin:4px 0 0">Konfirmasi transaksi setAvatar di aplikasi wallet kamu.</p></div>
+    <div class="wm-connecting" id="logoBusy"><div class="spinner"></div><p style="font-weight:800;margin:0">Menyimpan ke wallet…</p><p style="color:var(--muted);font-size:13px;margin:4px 0 0">Konfirmasi transaksi simpan profil di aplikasi wallet kamu.</p></div>
     <div style="display:flex;gap:8px;margin-top:14px">
       <button class="btn btn-ghost" data-act="logo-cancel" style="flex:1;padding:14px;min-height:48px">Batal</button>
       <button class="btn btn-blue" id="logoSaveBtn" data-act="logo-save" disabled style="flex:2;padding:14px;min-height:48px">Simpan Perubahan</button>
     </div>
-    <p class="wm-foot">Simpan Perubahan mengirim satu transaksi setAvatar ke SakuraUsernameRegistry di Loop. Batal membuang perubahan yang belum disimpan.</p>
+    <p class="wm-foot">Simpan Perubahan mengirim satu transaksi saveProfile ke SakuraUsernameRegistry V2 di Loop — nama, logo, dan bio tersimpan sekaligus. Batal membuang perubahan yang belum disimpan.</p>
   </div>
 </div>
 
@@ -6622,12 +6624,14 @@ var SAKURA_WEB3_CONFIG={
   explorer:'https://explorer.mainnetloop.com',
   /* ★ REGISTRIES — deployed on Loop mainnet and verified over
      dual RPC reads. SakuraVerifiedRegistry (blue-check
-     subscriptions) and SakuraUsernameRegistry (@usernames).
+     subscriptions) and SakuraUsernameRegistry V2 (@usernames —
+     V2 saves name + avatar + bio in ONE saveProfile transaction;
+     @dexter was migrated from V1 and migration is sealed).
      These top-level fields are what the Verified / Username
      modules read (W3C.verifiedRegistry / W3C.usernameRegistry);
      the same addresses are mirrored under contracts below. */
   verifiedRegistry:'0x96FD66aA78f91b3138AFFAeD8a5f30a2D21485ff',
-  usernameRegistry:'0xe81Fe1C9Ec06B2dde02d3A0CCfeE88fc4B79E5b2',
+  usernameRegistry:'0x9922886886ec07FD0bA9Dc3eb13E737471b8eb62',
   /* ★ WALLETCONNECT — the project ID from cloud.reown.com powers the
      WalletConnect path (@walletconnect/ethereum-provider UMD, loaded
      from a CDN with a classic script tag; see the connect layer).
@@ -6733,18 +6737,20 @@ var SAKURA_WEB3_CONFIG={
          subscribeERC20(address token, uint256 plan, address payToken) — after approve
          event Subscribed(token, payer, plan, paidAsset, paidAmount, newExpiry) */
     verifiedRegistry:'0x96FD66aA78f91b3138AFFAeD8a5f30a2D21485ff',
-    /* ★ USERNAME REGISTRY — SakuraUsernameRegistry, DEPLOYED on
-       Loop mainnet (mirrors W3C.usernameRegistry above).
+    /* ★ USERNAME REGISTRY V2 — SakuraUsernameRegistryV2, DEPLOYED
+       on Loop mainnet (mirrors W3C.usernameRegistry above).
        Deployed interface (see the Username module):
          usernameOf(address account) view returns (string)
          addressOf(string name) view returns (address)
          profileOf(address account) view returns (string username, string avatarURI, string bio, uint256 lastChange)
          isAvailable(string name) view returns (bool)
-         claimUsername(string name)   — binds msg.sender, one name per wallet
-         changeUsername(string name)  — 30-day cooldown, enforced on-chain
-         setAvatar(string avatarURI)  — max 256 chars, enforced on-chain
-         setBio(string bio)           — max 160 chars, enforced on-chain */
-    usernameRegistry:'0xe81Fe1C9Ec06B2dde02d3A0CCfeE88fc4B79E5b2',
+         saveProfile(string name, string avatarURI, string bio)
+           — the ONLY write: claims AND edits in ONE transaction.
+           An empty or unchanged name keeps the current name;
+           avatar (max 256 chars) and bio (max 160 chars) are
+           written in the same call. Name changes keep the
+           30-day cooldown, enforced on-chain. */
+    usernameRegistry:'0x9922886886ec07FD0bA9Dc3eb13E737471b8eb62',
     /* SakuraConfig for the gen-7 launch stack: curve fee 100 bps
        (1%), creator share 7000 (70%). Pair whitelist / graduation
        thresholds are read live from this contract. */
@@ -12751,12 +12757,15 @@ async function vfPay(){
       var qNative=await ct.quoteNative(sel.i);
       tx=await ct.subscribe(VF_SHEET.addr,sel.i,{value:qNative});
     }else{
-      /* Stablecoin: quoteERC20 is the exact amount; approve the
-         registry for it first if the allowance is short. */
+      /* Stablecoin: quoteERC20 is the exact amount. If the
+         allowance is short, approve ONCE with MaxUint256 so
+         later subscriptions never ask for an approval again;
+         when the allowance already covers it, no approve at
+         all — straight to subscribeERC20. */
       var amt=await ct.quoteERC20(sel.i,curAsset.address);
       var erc=new ethers.Contract(curAsset.address,W3C.abi.erc20,signer);
       var al=await erc.allowance(liveAccount,reg);
-      if(al<amt){var atx=await erc.approve(reg,amt); await atx.wait()}
+      if(al<amt){var atx=await erc.approve(reg,ethers.MaxUint256); await atx.wait()}
       tx=await ct.subscribeERC20(VF_SHEET.addr,sel.i,curAsset.address);
     }
     await tx.wait();
@@ -12775,7 +12784,7 @@ async function vfPay(){
 
 /* ================= Usernames (@handles) ========================
    A wallet claims ONE unique @username in the on-chain username
-   registry — SakuraUsernameRegistry at W3C.usernameRegistry,
+   registry — SakuraUsernameRegistry V2 at W3C.usernameRegistry,
    deployed on Loop mainnet. The registry enforces uniqueness
    case-insensitively (names are stored lowercase; duplicates are
    impossible), binds the name to msg.sender, and rate-limits
@@ -12794,10 +12803,7 @@ var USERNAME_ABI=[
   'function addressOf(string) view returns (address)',
   'function profileOf(address) view returns (string,string,string,uint256)',
   'function isAvailable(string) view returns (bool)',
-  'function claimUsername(string)',
-  'function changeUsername(string)',
-  'function setAvatar(string)',
-  'function setBio(string)'
+  'function saveProfile(string,string,string)'
 ];
 /* Mirrors the registry's constructor-reserved names exactly. */
 var UN_RESERVED={sakura:1,admin:1,loop:1,support:1,official:1,mod:1,team:1,help:1,root:1,system:1,verified:1,pump:1,pumpfun:1};
@@ -12905,9 +12911,10 @@ function paintDetailCreator(t){
    The form stages edits locally: UN_FORM.avatar is the staged
    avatar value and UN_FORM.staged marks whether it differs from
    the on-chain one. "Simpan Perubahan" (unClaim) is the only
-   path that writes — claimUsername / changeUsername / setBio /
-   setAvatar transactions — and "Batal" (unCancelForm) restores
-   every field from the last on-chain read. */
+   path that writes — ONE saveProfile transaction on registry V2
+   carrying name + avatar + bio together — and "Batal"
+   (unCancelForm) restores every field from the last on-chain
+   read. */
 var UN_FORM={avatar:'',staged:false,busy:false}, UN_AVAIL_SEQ=0, UN_AVAIL_TIMER=null;
 var UN_AVAIL={name:'',status:'idle'};
 var UN_PREVIEW={url:''};
@@ -13084,12 +13091,16 @@ function unCheckAvailability(){
   })();
 }
 /* Simpan Perubahan / Klaim Username: the ONLY write path for
-   the staged profile form. Sends exactly the transactions the
-   staged diff needs, in order — claimUsername (first claim),
-   changeUsername (rename; the 30-day cooldown is enforced
-   on-chain and its revert is surfaced), setBio, setAvatar —
-   each confirmed before the next, then caches are dropped and
-   everything repaints from the fresh registry read. */
+   the staged profile form. Registry V2 takes the whole profile
+   in ONE transaction — saveProfile(name, avatarURI, bio) —
+   for the first claim AND for every later edit. The name
+   argument is the new name when claiming or renaming, and ''
+   when the name is unchanged (V2 keeps the current name); the
+   avatar and bio arguments always carry the form's current
+   values, so nothing the user didn't touch is lost. The 30-day
+   rename cooldown is enforced on-chain and its revert is
+   surfaced. After the single confirmation, caches are dropped
+   and everything repaints from the fresh registry read. */
 async function unClaim(){
   var reg=usernameRegistryAddr(); if(!reg)return;
   if(UN_FORM.busy)return;
@@ -13119,16 +13130,14 @@ async function unClaim(){
   try{
     var signer=await new ethers.BrowserProvider(walletProvider()).getSigner();
     var ct=new ethers.Contract(reg,USERNAME_ABI,signer);
-    var tx;
-    if(!mine){
-      tx=await ct.claimUsername(v); await tx.wait();
-      if(bioV){tx=await ct.setBio(bioV); await tx.wait()}
-      if(avChanged&&UN_FORM.avatar){tx=await ct.setAvatar(UN_FORM.avatar); await tx.wait()}
-    }else{
-      if(nameChanged){tx=await ct.changeUsername(v); await tx.wait()}
-      if(bioChanged){tx=await ct.setBio(bioV); await tx.wait()}
-      if(avChanged){tx=await ct.setAvatar(UN_FORM.avatar||''); await tx.wait()}
-    }
+    /* ONE transaction for everything: the new name when claiming
+       or renaming, '' when the name stays (V2 keeps it); the
+       avatar is the staged value when it changed, otherwise the
+       on-chain one; the bio is the form's current value. */
+    var nameArg=(!mine||nameChanged)?v:'';
+    var avArg=avChanged?(UN_FORM.avatar||''):(prof.avatar||'');
+    var tx=await ct.saveProfile(nameArg,avArg,bioV);
+    await tx.wait();
     UN_FORM.staged=false;
     delete UN_BY_ADDR[String(liveAccount).toLowerCase()];
     usernameKick(liveAccount);
@@ -13222,12 +13231,13 @@ function paintUnAvatarPreview(){
 /* ----- Change-logo sheet (STAGED) -----
    Picking a preset, pasting a link or uploading a photo only
    STAGES the value and updates the previews — nothing is
-   written on-chain until "Simpan Perubahan" sends the
-   setAvatar transaction and it confirms. "Batal" (and the ×)
-   discards the staged value. Simpan Perubahan is disabled
-   while the staged value equals the on-chain avatar, while it
-   exceeds the registry's 256-character avatar cap, or while a
-   save is in flight. */
+   written on-chain until "Simpan Perubahan" sends the single
+   saveProfile transaction (name kept, current bio carried,
+   new avatar) and it confirms. "Batal" (and the ×) discards
+   the staged value. Simpan Perubahan is disabled while the
+   staged value equals the on-chain avatar, while it exceeds
+   the registry's 256-character avatar cap, or while a save is
+   in flight. */
 var LOGO_SHEET={staged:null,busy:false};
 var LOGO_PREVIEW={url:''};
 var LOGO_PRESETS=['emoji:🌸','emoji:🐺','emoji:🚀','emoji:👾','emoji:🔥'];
@@ -13322,7 +13332,10 @@ async function logoSave(){
   try{
     var signer=await new ethers.BrowserProvider(walletProvider()).getSigner();
     var ct=new ethers.Contract(reg,USERNAME_ABI,signer);
-    var tx=await ct.setAvatar(staged||'');
+    /* Same single-transaction save as the profile form: ''
+       name keeps the current name, the on-chain bio is carried
+       through untouched, only the avatar changes. */
+    var tx=await ct.saveProfile('',staged||'',unOnchainProfile().bio||'');
     await tx.wait();
     var key=String(liveAccount).toLowerCase();
     if(UN_PROFILE[key])UN_PROFILE[key].avatar=staged||'';
@@ -14373,14 +14386,18 @@ async function doLiveTrade(){
           tx2=await router.swapExactETHForTokens(minOut2,[W3C.contracts.wloop,t.address],liveAccount,dl2,{value:weiIn2});
         }else{
           /* ERC20 pair pool buy: no ETH value and no WLOOP hop —
-             the router pulls the pair asset, so the trader first
-             approves the ROUTER for it, then swaps tokens for
-             tokens along [pairAsset, token]. */
+             the router pulls the pair asset. The allowance is
+             checked first: when it already covers the buy there
+             is NO approve step at all. When it is short, the
+             router is approved ONCE with MaxUint256 — an
+             exact-amount approval was consumed by every trade,
+             which is why buys kept asking; an unlimited one is
+             never used up, so later buys go straight through. */
           var pkB=tokenContract(trInfo.addr,signer);
           var pAllowB=await pkB.allowance(liveAccount,resolvedRouter);
           if(pAllowB<weiIn2){
             armWalletHint('trade','tradeWalletHint');
-            var pAtxB=await pkB.approve(resolvedRouter,weiIn2);
+            var pAtxB=await pkB.approve(resolvedRouter,ethers.MaxUint256);
             clearWalletHint('trade','tradeWalletHint');
             toastTx('Approving '+trInfo.sym+' for the V2 router…',pAtxB.hash);
             if(btn)btn.textContent='Approving…';
@@ -14395,8 +14412,10 @@ async function doLiveTrade(){
         var tk2=tokenContract(t.address,signer);
         var allow2=await tk2.allowance(liveAccount,resolvedRouter);
         if(allow2<amtWei2){
+          /* One-time unlimited approval (see the pool buy): after
+             this, every later sell of this token skips approve. */
           armWalletHint('trade','tradeWalletHint');
-          var atx2=await tk2.approve(resolvedRouter,amtWei2);
+          var atx2=await tk2.approve(resolvedRouter,ethers.MaxUint256);
           clearWalletHint('trade','tradeWalletHint');
           toastTx('Approving $'+t.symbol+' for the V2 router…',atx2.hash);
           if(btn)btn.textContent='Approving…';
@@ -14460,14 +14479,17 @@ async function doLiveTrade(){
         tx=await curve.buy(minOut,deadline,{value:weiIn});
       }else{
         /* ERC20 pair curve buy: the curve pulls the pair asset
-           via transferFrom, so the buyer first approves the CURVE
-           for the amount, then calls buyERC20 — no LOOP value is
-           attached to the trade itself. */
+           via transferFrom, then buyERC20 runs — no LOOP value
+           is attached to the trade itself. The allowance is
+           checked first: sufficient allowance means NO approve
+           step at all; a short one is topped up ONCE with
+           MaxUint256 (an exact-amount approval was consumed by
+           each buy, forcing an approve before every trade). */
         var ckT=tokenContract(trInfo.addr,signer);
         var cAllow=await ckT.allowance(liveAccount,t.curve);
         if(cAllow<weiIn){
           armWalletHint('trade','tradeWalletHint');
-          var cAtx=await ckT.approve(t.curve,weiIn);
+          var cAtx=await ckT.approve(t.curve,ethers.MaxUint256);
           clearWalletHint('trade','tradeWalletHint');
           toastTx('Approving '+trInfo.sym+' for the curve…',cAtx.hash);
           if(btn)btn.textContent='Approving…';
@@ -14482,8 +14504,10 @@ async function doLiveTrade(){
       var tk=tokenContract(t.address,signer);
       var allow=await tk.allowance(liveAccount,t.curve);
       if(allow<amtWei){
+        /* One-time unlimited approval (see the curve buy): after
+           this, every later sell on this curve skips approve. */
         armWalletHint('trade','tradeWalletHint');
-        var atx=await tk.approve(t.curve,amtWei);
+        var atx=await tk.approve(t.curve,ethers.MaxUint256);
         clearWalletHint('trade','tradeWalletHint');
         toastTx('Approving $'+t.symbol+' for the curve…',atx.hash);
         if(btn)btn.textContent='Approving…';
@@ -17798,14 +17822,18 @@ async function buyPromoteBanner(){
       clearWalletHint('promo','promoWalletHint');
     }else{
       /* ERC20 path: when the ads contract's allowance is below the
-         quoted amount, approve exactly that amount first and wait
-         for it (its own wallet confirmation), then buyBannerERC20. */
+         quoted amount, approve ONCE with MaxUint256 and wait for
+         it (its own wallet confirmation), then buyBannerERC20.
+         An exact-amount approval was consumed by each purchase;
+         the unlimited one means later banner buys never approve
+         again. When the allowance already covers the quote, the
+         approve step is skipped entirely. */
       var payTok=tokenContract(pa.address,signer);
       var allow=await payTok.allowance(liveAccount,W3C.contracts.bannerAds);
       if(allow<quote){
         setPromoBusy('Approving '+pa.symbol+'…','Confirm the approval in your wallet app — step 1 of 2.');
         armWalletHint('promo','promoWalletHint');
-        var aTx=await payTok.approve(W3C.contracts.bannerAds,quote);
+        var aTx=await payTok.approve(W3C.contracts.bannerAds,ethers.MaxUint256);
         clearWalletHint('promo','promoWalletHint');
         toastTx('Approving '+pa.symbol+' for the banner…',aTx.hash);
         await aTx.wait();
