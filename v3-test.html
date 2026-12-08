@@ -91,7 +91,8 @@ const TOKENS={
  tCOINx:['0xEC1197228CBC1D0aafAc4b6A8Ae868aDf615ba22',18,0],
  tMSTRx:['0x19323Aa7CD77C77629146dE7D670D009D16AAF1b',18,0],
  tPLTRx:['0xaDC20cb6Dc0692184269FF82E37e5ebaCD04a986',18,0],
- tSPYx:['0x30F09e04975f0bC5fbc33728d097deEC418dE9e7',18,0]};
+ tSPYx:['0x30F09e04975f0bC5fbc33728d097deEC418dE9e7',18,0],
+ MESIAH:['0x3D7F729145a4CCEE11BBbfBE1A19F780e13Aab46',18,0]};
 const ERC20=['function balanceOf(address) view returns(uint256)','function allowance(address,address) view returns(uint256)','function approve(address,uint256) returns(bool)'];
 const FACTORY=['function getPool(address,address,uint24) view returns(address)'];
 const POOL=['function slot0() view returns(uint160,int24,bool)','function liquidity() view returns(uint128)','function getPosition(address,int24,int24) view returns(uint128,uint256,uint256,uint128,uint128)','function approveOperator(address,bool)','function operatorApproved(address,address) view returns(bool)'];
@@ -137,6 +138,13 @@ function renderAddrs(){
  if(poolAddr)lines.push('Pool '+symIn()+'/'+symOut()+' '+poolAddr);
  $('addrs').innerHTML=lines.map(a=>a.replace(/(0x[0-9a-fA-F]{40})/,'<a target="_blank" href="https://explorer.mainnetloop.com/address/$1">$1</a>')).join('<br>');
 }
+async function showBalances(){
+ if(!account){$('balances').textContent='';return}
+ const a=T(symIn()),b=T(symOut());
+ const ca=new ethers.Contract(a.addr,ERC20,read),cb=new ethers.Contract(b.addr,ERC20,read);
+ const [mA,mB]=await Promise.all([ca.balanceOf(account),cb.balanceOf(account)]);
+ $('balances').textContent='Saldo kamu: '+fmt(Number(ethers.formatUnits(mA,a.dec)),4)+' '+a.sym+' · '+fmt(Number(ethers.formatUnits(mB,b.dec)),4)+' '+b.sym;
+}
 async function refresh(){
  labels();
  try{
@@ -145,7 +153,8 @@ async function refresh(){
    $('reserves').textContent='Lewat tUSDC/tUSDT dulu ya.';$('amtOut').value='';renderAddrs();return}
   const p=await findPool(); renderAddrs();
   if(!p){$('price').textContent='Pool belum ada';$('tick').textContent='';
-   $('reserves').textContent='Pool '+symIn()+'/'+symOut()+' belum dibuat.';$('amtOut').value='';return}
+   $('reserves').textContent='Pool '+symIn()+'/'+symOut()+' belum dibuat.';$('amtOut').value='';
+   $('posInfo').textContent='';await showBalances();return}
   const a=T(symIn()),b=T(symOut());
   const pool=new ethers.Contract(p,POOL,read);
   const ca=new ethers.Contract(a.addr,ERC20,read),cb=new ethers.Contract(b.addr,ERC20,read);
