@@ -984,8 +984,8 @@ button.pf-item:active{transform:scale(.985);opacity:.85}
 .pf-total{font-weight:700;font-size:14px;color:var(--muted)}
 .pf-total strong{color:var(--ink);font-size:15.5px;margin-left:5px}
 .pf-earn-chart{width:100%;height:auto;display:block;margin-top:10px}
-.pf-star{width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--surface);color:var(--gold);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none;font-size:19px;transition:transform .12s,border-color .15s}
-.pf-star:hover{border-color:var(--gold)}
+.pf-star{width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--surface);color:#facc15;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none;font-size:19px;transition:transform .12s,border-color .15s}
+.pf-star:hover{border-color:#facc15}
 .pf-star:active{transform:scale(.92)}
 .claim-history{list-style:none;margin:0;padding:0}
 /* ===== Token detail (full page, Pons-style layout, Sakura styling) ===== */
@@ -997,8 +997,8 @@ button.pf-item:active{transform:scale(.985);opacity:.85}
 .d-name{font-size:24px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .d-ticker{color:var(--muted);font-weight:800;font-size:16px}
 .fav-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line2);background:var(--surface);color:var(--faint);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:.18s;flex:none}
-.fav-btn:hover{border-color:var(--gold);color:var(--gold)}
-.fav-btn.on{color:var(--gold);border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%, var(--surface))}
+.fav-btn:hover{border-color:#facc15;color:#facc15}
+.fav-btn.on{color:#facc15;border-color:#facc15;background:color-mix(in srgb,#facc15 12%, var(--surface))}
 .fav-btn svg{width:20px;height:20px}
 .fav-btn.on svg{fill:currentColor}
 .d-meta{color:var(--muted);font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:5px}
@@ -1760,8 +1760,9 @@ body.in-promote{padding-bottom:96px}
 .bcard-star{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;color:var(--faint);cursor:pointer;transition:color .15s,transform .12s}
 .bcard-star:active{transform:scale(.88)}
 .bcard-star svg{width:20px;height:20px}
-.bcard-star.on{color:var(--pink)}
-.bcard-star.on svg{fill:var(--pink)}
+.bcard-star:hover{color:#facc15}
+.bcard-star.on{color:#facc15}
+.bcard-star.on svg{fill:#facc15}
 .bcard-ca{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--line2);color:var(--muted);font-size:12px;font-weight:800;padding:7px 11px;border-radius:999px;cursor:pointer;min-height:36px;transition:border-color .15s,color .15s}
 .bcard-ca:hover{color:var(--pink-dark);border-color:var(--pink)}
 .bcard-ca svg{width:13px;height:13px}
@@ -2322,10 +2323,11 @@ button.pf-item:hover{background:var(--surface2)}
 .prow-trend{flex:none;font-size:9.5px;font-weight:800;letter-spacing:.06em;color:var(--pf-pink);border:1px solid var(--pf-orange);border-radius:5px;padding:2.5px 5px;line-height:1}
 .prow-id .lr-copy{color:var(--pf-gray);margin-left:0}
 .prow-id .lr-copy:hover{color:var(--pf-ink);background:color-mix(in srgb,var(--pf-ink) 8%, transparent)}
-.lrow .bcard-star{width:28px;height:28px;color:var(--pf-gray);flex:none}
-.lrow .bcard-star svg{width:16px;height:16px}
-.lrow .bcard-star.on{color:var(--pf-pink)}
-.lrow .bcard-star.on svg{fill:var(--pf-pink)}
+.lrow .bcard-star{width:34px;height:34px;color:var(--pf-gray);flex:none}
+.lrow .bcard-star svg{width:17px;height:17px}
+.lrow .bcard-star:hover{color:#facc15}
+.lrow .bcard-star.on{color:#facc15}
+.lrow .bcard-star.on svg{fill:#facc15}
 .prow-vm{display:flex;align-items:baseline;gap:10px;flex:none;font-size:13.5px;font-variant-numeric:tabular-nums}
 .prow-lab{color:var(--pf-gray);font-weight:600;font-size:12px;margin-right:4px}
 .prow-vv{font-weight:700;color:var(--pf-ink)}
@@ -2369,6 +2371,56 @@ button.pf-item:hover{background:var(--surface2)}
   .prow-stats{gap:8px}
   .prow-ftx{gap:8px}
   .lrow{padding:10px}
+}
+/* ===== Dense-row fit fix: NO sideways overflow at 360–430px =====
+   Owner screenshots (Watchlist / My Tokens) showed the right stats
+   block (V/MC, ATH, F) pushed off the right edge: the profile grid
+   column could not shrink below the rows' min-content, and inside
+   the row the non-shrinkable pieces (68px logo, copy + star, the
+   Get Verified chip, the flex:none V/MC block) summed wider than
+   the body slot, so the stats spilled out instead of the name
+   truncating. Fix, in order: the grid column and every list
+   ancestor may shrink (minmax(0,1fr) / min-width:0); the left
+   groups clip instead of pushing (overflow:hidden on meta/stats);
+   and at <=430px the row compacts — 56px logo, tighter gaps and
+   fonts, slimmer profile-panel padding, and the Get Verified chip
+   goes icon-only — so logo + gaps + body + right stats fit the
+   container with the name taking whatever room is left. */
+.profile-layout{grid-template-columns:196px minmax(0,1fr)}
+@media(max-width:1023px){.profile-layout{grid-template-columns:minmax(0,1fr)}}
+.pt-layers{min-width:0}
+.pt-layer .panel{min-width:0}
+.tbl-wrap,.tbl-scroll,.pf-list{min-width:0;max-width:100%}
+.prow-meta{overflow:hidden}
+.prow-stats{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:430px){
+  .pt-layer .panel{padding:18px 14px}
+  .lrow{gap:8px;padding:10px 16px 10px 12px}
+  .prow-id{flex-wrap:wrap}
+  .prow-ava{flex:0 0 56px;width:56px;height:56px;border-radius:13px}
+  .prow-img{border-radius:11px;font-size:22px}
+  .prow-name{font-size:14.5px}
+  .prow-vm{font-size:12px;gap:6px}
+  .prow-lab{font-size:11px;margin-right:3px}
+  .lrow .bcard-mcap{font-size:12px}
+  .lrow .bcard-star{width:30px;height:30px}
+  .lrow .bcard-star svg{width:16px;height:16px}
+  .prow-id .vf-chip{font-size:0;gap:0;padding:4px 6px}
+  .prow-ath .ath-val{font-size:12px}
+  .prow-stats{gap:8px;font-size:12px}
+  .prow-ftx{gap:8px;font-size:12px}
+}
+/* Safe edge padding (Launches screenshot: MC/ATH/F/TX values sat
+   flush on the screen edge). The full-bleed list zone gets 16px
+   sides, every dense row keeps a 16px right inset at phone widths
+   (the page .wrap already guarantees 20px elsewhere), and the
+   horizontally scrollable pill / tab rows get end padding so the
+   last pill lands with breathing room instead of being sliced by
+   the edge when scrolled to the end. */
+@media(max-width:560px){
+  .list-zone{padding-left:16px;padding-right:16px}
+  .lrow{padding-right:16px}
+  .sort-row,.fee-filter-row,.promo-chips,.filter-tabs,.control-bar .filter-line .filter-tabs,.pt-tabs{padding-right:14px}
 }
 /* Grid cards keep their shape but take the same palette + data. */
 .token-list.grid .bcard{background:var(--pf-bg);border-color:var(--pf-line);color:var(--pf-ink)}
